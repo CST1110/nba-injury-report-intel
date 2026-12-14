@@ -79,3 +79,11 @@ def test_new_matchup_does_not_inherit_old_team():
         {"matchup": "LAL@LAC", "reason": "NOT YET SUBMITTED"},
     ])
     assert rows[1]["team"] == ""
+
+
+def test_table_right_ignores_frame_line():
+    from parse_injury_report import table_right
+    h = lambda x0, x1: {"x0": x0, "x1": x1, "top": 100, "bottom": 100}
+    rows = [h(599, 827)] * 5  # 2021: row rules under Reason end at 827
+    assert table_right(rows + [h(6, 835)], 605, 842) == 827
+    assert table_right([h(15, 89)], 605, 842) == 842  # nothing under the last column -> page edge

@@ -13,6 +13,10 @@
 | [CLAUDE.md](CLAUDE.md) | 給 Claude Code 的專案規則：只用賽前資訊、可重現、標註出處 |
 | [.claude/skills/parse-injury-report/](.claude/skills/parse-injury-report/) | 解析 NBA 官方傷兵報告 PDF 的 Skill |
 | [site/](site/) | 分析網站：上傳 CSV，自動產生圖表與結論 |
+| [pipeline/](pipeline/) | 從抓資料到建模的完整流程（見下方「重跑分析」） |
+| [docs/data_dictionary.md](docs/data_dictionary.md) | 資料字典：每個表格與欄位的定義 |
+| [results/](results/) | 彙總結果：模型比較表、校準圖、出賽率、查證紀錄、情報摘要 |
+| [presentation/](presentation/) | 簡報（.pptx）與口頭發表講稿（.docx），以及產生它們的程式 |
 
 ## 使用網站
 
@@ -24,6 +28,20 @@
 pip install -r requirements.txt
 python -m pytest .claude/skills/parse-injury-report
 node --test site/
+```
+
+## 重跑分析
+
+```bash
+python pipeline/fetch_nba.py        # 1. 比賽、球員、賽程
+python pipeline/select_reports.py   # 2. 每場選開賽前 1 小時最後一份報告並下載（約 1.5 小時，刻意放慢）
+python pipeline/parse_all.py        # 3. 解析所有 PDF
+python pipeline/verify_parse.py     # 3b. 與 PDF 原文核對、每月抽 10 筆
+python pipeline/build_dataset.py    # 4. 名稱對齊、建特徵
+python pipeline/model.py            # 5. 訓練與評估 B0／M1／M2
+python pipeline/deck_numbers.py     # 6. 彙整簡報用的數字
+node presentation/build_deck.js     # 7. 產生簡報（需要 pptxgenjs，見 presentation/README.md）
+node presentation/build_script.js   # 8. 產生講稿（需要 docx）
 ```
 
 ## 資料

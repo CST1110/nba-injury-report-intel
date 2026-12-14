@@ -45,6 +45,13 @@ test("validation rejects missing columns and drops bad rows", () => {
     ["season", "team", "player_name", "status", "played"]);
   assert.strictEqual(v.rows.length, 1);
   assert.strictEqual(v.dropped, 1);
+  const u = M.validateInjury(
+    [{ season: "s", team: "A", player_name: "x", player_id: "", status: "Out", played: "" },
+     { season: "s", team: "A", player_name: "y", player_id: "7", status: "Out", played: "" }],
+    ["season", "team", "player_name", "player_id", "status", "played"]);
+  assert.strictEqual(u.rows.length, 1); // unmatched kept for the quality list, matched-but-blank dropped
+  assert.strictEqual(u.rows[0].played, null);
+  assert.deepStrictEqual(M.playRates(u.rows), []); // unknown outcome never enters a rate
 
   assert.strictEqual(M.validatePredictions([], ["season", "home_win"]).errors.length, 1);
   const p = M.validatePredictions(

@@ -1,0 +1,334 @@
+{
+ "games": 6150,
+ "games_with_report": 6150,
+ "pdfs": 3019,
+ "parsed_rows": 386319,
+ "parsed_player_rows": 367110,
+ "nys_rows": 19209,
+ "recon_match": 3019,
+ "recon_total": 3019,
+ "recon_mismatch_files": [],
+ "months": 35,
+ "sample_rows": 350,
+ "sample_errors": 0,
+ "status_rows": 64177,
+ "matched_rows": 63791,
+ "match_how": {
+  "full": 63320,
+  "not found": 386,
+  "bare": 346,
+  "season logs": 106,
+  "team+last": 19
+ },
+ "unmatched_rows": 386,
+ "unmatched_names": 19,
+ "unmatched_top": [
+  {
+   "player_name_raw": "Smith, Chris",
+   "team_abbr": "DET",
+   "season": "2021-22",
+   "match_how": "not found",
+   "n": 76
+  },
+  {
+   "player_name_raw": "Bates, Tamar",
+   "team_abbr": "DEN",
+   "season": "2025-26",
+   "match_how": "not found",
+   "n": 58
+  },
+  {
+   "player_name_raw": "Djurisic, Nikola",
+   "team_abbr": "ATL",
+   "season": "2025-26",
+   "match_how": "not found",
+   "n": 54
+  },
+  {
+   "player_name_raw": "Ndiaye, Eli John",
+   "team_abbr": "ATL",
+   "season": "2025-26",
+   "match_how": "not found",
+   "n": 33
+  },
+  {
+   "player_name_raw": "Steward, DJ",
+   "team_abbr": "CHI",
+   "season": "2024-25",
+   "match_how": "not found",
+   "n": 30
+  },
+  {
+   "player_name_raw": "Hommes, Daulton",
+   "team_abbr": "NOP",
+   "season": "2021-22",
+   "match_how": "not found",
+   "n": 29
+  },
+  {
+   "player_name_raw": "Bediako, Charles",
+   "team_abbr": "SAS",
+   "season": "2023-24",
+   "match_how": "not found",
+   "n": 27
+  },
+  {
+   "player_name_raw": "Buie III, Boo",
+   "team_abbr": "NYK",
+   "season": "2024-25",
+   "match_how": "not found",
+   "n": 23
+  },
+  {
+   "player_name_raw": "Rice, Sir'Jabari",
+   "team_abbr": "SAS",
+   "season": "2023-24",
+   "match_how": "not found",
+   "n": 20
+  },
+  {
+   "player_name_raw": "Toohey, Alex",
+   "team_abbr": "GSW",
+   "season": "2025-26",
+   "match_how": "not found",
+   "n": 13
+  },
+  {
+   "player_name_raw": "Yongxi, Cui",
+   "team_abbr": "BKN",
+   "season": "2024-25",
+   "match_how": "not found",
+   "n": 7
+  },
+  {
+   "player_name_raw": "Mangas, Kyle",
+   "team_abbr": "SAS",
+   "season": "2025-26",
+   "match_how": "not found",
+   "n": 4
+  }
+ ],
+ "split_games": {
+  "train": 3690,
+  "valid": 1230,
+  "test": 1230
+ },
+ "in_report_share": 0.9998373983739838,
+ "nys_games": 0,
+ "games_not_in_report": 1,
+ "models": [
+  {
+   "name": "B0",
+   "acc": 0.5544715447154471,
+   "ll": 0.6872064363175371,
+   "brier": 0.2470354947451943,
+   "C": null,
+   "features": 0,
+   "test_games": 1230
+  },
+  {
+   "name": "M1",
+   "acc": 0.6487804878048781,
+   "ll": 0.6163905173313309,
+   "brier": 0.2140024555851945,
+   "C": 10.0,
+   "features": 5,
+   "test_games": 1230
+  },
+  {
+   "name": "M2",
+   "acc": 0.6707317073170732,
+   "ll": 0.5987158826686895,
+   "brier": 0.2065548815851679,
+   "C": 10.0,
+   "features": 11,
+   "test_games": 1230
+  }
+ ],
+ "coef": [
+  {
+   "feature": "pm10_diff",
+   "std_coef": 0.5505797808999568
+  },
+  {
+   "feature": "missing_home",
+   "std_coef": -0.28506956010691437
+  },
+  {
+   "feature": "missing_away",
+   "std_coef": 0.2450060178476233
+  },
+  {
+   "feature": "b2b_home",
+   "std_coef": -0.1122527305588726
+  },
+  {
+   "feature": "b2b_away",
+   "std_coef": 0.0773373395263338
+  },
+  {
+   "feature": "rest_away",
+   "std_coef": -0.03543656131253761
+  },
+  {
+   "feature": "rest_home",
+   "std_coef": 0.02179498225139328
+  },
+  {
+   "feature": "out_away",
+   "std_coef": -0.018545983660202072
+  },
+  {
+   "feature": "out_home",
+   "std_coef": -0.003094614994766192
+  },
+  {
+   "feature": "nys_home",
+   "std_coef": 0.0
+  },
+  {
+   "feature": "nys_away",
+   "std_coef": 0.0
+  }
+ ],
+ "q_by_category": [
+  {
+   "category": "Injury/Illness",
+   "sum": 3563,
+   "count": 6623,
+   "rate": 0.537973727917862
+  },
+  {
+   "category": "G League",
+   "sum": 135,
+   "count": 763,
+   "rate": 0.17693315858453473
+  },
+  {
+   "category": "Return to Competition Reconditioning",
+   "sum": 51,
+   "count": 81,
+   "rate": 0.6296296296296297
+  },
+  {
+   "category": "Health and Safety Protocols",
+   "sum": 31,
+   "count": 48,
+   "rate": 0.6458333333333334
+  },
+  {
+   "category": "Personal Reasons",
+   "sum": 22,
+   "count": 46,
+   "rate": 0.4782608695652174
+  }
+ ],
+ "test_games": 1230,
+ "train_games": 3690,
+ "valid_games": 1230,
+ "home_win_rate_test": 0.5544715447154471,
+ "ci": {
+  "M2_vs_M1": {
+   "est": 0.017674634662642925,
+   "lo": 0.009242467126320117,
+   "hi": 0.026212395886164155
+  },
+  "M1_vs_B0": {
+   "est": 0.07081591898620856,
+   "lo": 0.05347463422251098,
+   "hi": 0.08807388001513353
+  },
+  "M2_vs_B0": {
+   "est": 0.08849055364885157,
+   "lo": 0.06970936001138699,
+   "hi": 0.10660756860376401
+  }
+ },
+ "chosen_C": {
+  "B0": null,
+  "M1": 10,
+  "M2": 10
+ },
+ "conclusions": [
+  "共 1230 場，主隊實際勝率 55.4%。",
+  "以對數損失（越低越好）來看，表現最好的是 M2（0.5987），準確率 67.1%。",
+  "M2 比 M1 好：改善 0.0177，95% 信賴區間 [0.0092, 0.0262]，區間不含 0，進步不太可能只是隨機波動。",
+  "B0：校準良好，各區間的預測和實際勝率差距都在 5 個百分點以內。",
+  "M1：預測 25.8% 附近的比賽，實際勝率是 17.6%，模型高估了 8.2 個百分點（74 場）。",
+  "M2：預測 25.5% 附近的比賽，實際勝率是 19.4%，模型高估了 6.1 個百分點（98 場）。"
+ ],
+ "play_rates": [
+  {
+   "status": "Out",
+   "n": 47771,
+   "played": 55,
+   "rate": 0.001151326118356325,
+   "ci_lo": 0.0008847122546073724,
+   "ci_hi": 0.0014981653476492936
+  },
+  {
+   "status": "Doubtful",
+   "n": 951,
+   "played": 16,
+   "rate": 0.016824395373291272,
+   "ci_lo": 0.010382082353207622,
+   "ci_hi": 0.027154614833006296
+  },
+  {
+   "status": "Questionable",
+   "n": 7600,
+   "played": 3813,
+   "rate": 0.5017105263157895,
+   "ci_lo": 0.4904711969314974,
+   "ci_hi": 0.5129481273216538
+  },
+  {
+   "status": "Probable",
+   "n": 2616,
+   "played": 2403,
+   "rate": 0.9185779816513762,
+   "ci_lo": 0.9074737985252103,
+   "ci_hi": 0.9284546026422497
+  },
+  {
+   "status": "Available",
+   "n": 4853,
+   "played": 3829,
+   "rate": 0.7889964970121575,
+   "ci_lo": 0.7772904019862811,
+   "ci_hi": 0.8002454188236875
+  }
+ ],
+ "questionable_by_season": [
+  {
+   "season": "2021-22",
+   "sum": 778,
+   "count": 1478,
+   "rate": 0.5263870094722598
+  },
+  {
+   "season": "2022-23",
+   "sum": 745,
+   "count": 1533,
+   "rate": 0.48597521200260924
+  },
+  {
+   "season": "2023-24",
+   "sum": 869,
+   "count": 1775,
+   "rate": 0.4895774647887324
+  },
+  {
+   "season": "2024-25",
+   "sum": 825,
+   "count": 1737,
+   "rate": 0.4749568221070812
+  },
+  {
+   "season": "2025-26",
+   "sum": 596,
+   "count": 1077,
+   "rate": 0.5533890436397401
+  }
+ ]
+}

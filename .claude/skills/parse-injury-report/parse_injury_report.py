@@ -10,6 +10,7 @@ import csv
 import re
 import sys
 from pathlib import Path
+from collections import Counter
 
 # header label (spaces removed, lowercase) -> our column name
 HEADER_MAP = {"gamedate": "game_date", "gametime": "game_time", "matchup": "matchup", "team": "team",
@@ -65,6 +66,14 @@ def header_columns(words):
     return [(HEADER_MAP.get(n.lower().replace(" ", ""), n.lower()), x) for n, x in cols]
 
 
+def table_right(lines, last_x, page_width):
+    """Right edge of the table = where most row rules under the last column end.
+    Rules can stop short of the page edge (2021: rows end at 827, one frame line at 835);
+    a right edge past where the rules end drops the whole last column."""
+    ends = [round(l["x1"]) for l in lines if abs(l["top"] - l["bottom"]) < 1 and l["x0"] <= last_x < l["x1"]]
+    return Counter(ends).most_common(1)[0][0] if ends else page_width
+
+
 def join_reason(category, reason):
     """Old layout splits 'Injury/Illness' | 'Right Knee'; join it like the new layout. '-' means empty."""
     return " - ".join(p for p in (category, reason) if p and p != "-")
@@ -111,9 +120,7 @@ def parse_pdf(path, debug=False):
                 top = max(w["bottom"] for w in line) + 1
             if not cols:  # no header seen yet: nothing we can place
                 continue
-            # new layout draws rules per column and they stop short of the page edge
-            h = [l["x1"] for l in page.lines if abs(l["top"] - l["bottom"]) < 1]
-            right = max(h) if h and max(h) > cols[-1][1] else page.width
+            right = table_right(page.lines, cols[-1][1], page.width)
             settings = {"vertical_strategy": "explicit", "horizontal_strategy": "lines", "text_x_tolerance": 1,
                         "explicit_vertical_lines": [x - 2 for _, x in cols] + [right]}
             for table in page.crop((0, top, page.width, page.height)).extract_tables(settings):

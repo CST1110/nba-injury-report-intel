@@ -46,6 +46,7 @@
   function playRates(rows) {
     const g = new Map();
     for (const r of rows) {
+      if (r.played === null) continue; // unmatched player: outcome unknown, shown only in data quality
       const e = g.get(r.status) || { status: r.status, n: 0, played: 0 };
       e.n++; e.played += r.played;
       g.set(r.status, e);
@@ -71,9 +72,12 @@
     const rows = [];
     for (const d of data) {
       const played = parse01(d.played), status = String(d.status ?? "").trim();
-      if (played === null || !status) continue;
+      const player_id = String(d.player_id ?? "").trim();
+      // a blank `played` is allowed only for unmatched players (no player_id): we cannot know their outcome
+      const blank = String(d.played ?? "").trim() === "";
+      if (!status || (played === null && (player_id || !blank))) continue;
       rows.push({ season: String(d.season).trim(), team: String(d.team).trim(), player_name: String(d.player_name).trim(),
-        player_id: String(d.player_id ?? "").trim(), status, played });
+        player_id, status, played });
     }
     return { errors: [], rows, dropped: data.length - rows.length, hasPlayerId: fields.includes("player_id") };
   }
