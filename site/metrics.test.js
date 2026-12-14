@@ -81,3 +81,22 @@ test("conclusions react to the data", () => {
   assert.ok(cal[0].includes("校準良好")); // M1: always 0.5, observed 0.5
   assert.ok(cal[1].includes("20.0 個百分點")); // M2: 0.8 → wins 100%, 0.2 → wins 0%
 });
+
+test("wilson interval, reason category, grouped rates, model pairs", () => {
+  const w = M.wilson(50, 100);
+  close(w.lo, 0.4038, 1e-4); close(w.hi, 0.5962, 1e-4);
+  assert.deepStrictEqual(M.wilson(0, 0), { lo: 0, hi: 0 });
+  assert.strictEqual(M.category("Injury/Illness - Left Ankle; Sprain"), "Injury/Illness");
+  assert.strictEqual(M.category("Not With Team"), "Not With Team");
+  const rows = [
+    { season: "a", status: "Questionable", played: 1 }, { season: "a", status: "Questionable", played: 0 },
+    { season: "b", status: "Questionable", played: 1 }, { season: "b", status: "Out", played: 0 },
+    { season: "b", status: "Questionable", played: null }, // unmatched: skipped
+  ];
+  const by = Object.fromEntries(M.rateBy(rows, (r) => r.season).map((r) => [r.key, r]));
+  assert.deepStrictEqual([by.a.n, by.a.rate, by.b.n, by.b.rate], [2, 0.5, 1, 1]);
+  const y = [1, 0, 1, 0], s = (name, p) => ({ name, p });
+  const pairs = M.comparePairs([s("B0", [0.5, 0.5, 0.5, 0.5]), s("M1", [0.6, 0.4, 0.6, 0.4]), s("M2", [0.7, 0.3, 0.7, 0.3])], y);
+  assert.deepStrictEqual(pairs.map((p) => p.a + ">" + p.b), ["M2>M1", "M1>B0", "M2>B0"]);
+  assert.ok(pairs.every((p) => p.est > 0));
+});

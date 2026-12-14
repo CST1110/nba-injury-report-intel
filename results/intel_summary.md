@@ -2,11 +2,11 @@
 
 ## 傷兵狀態怎麼讀
 
-Out 0%、Doubtful 2%、Questionable 50%、Probable 92% 會上場。Questionable 是真正的未知數。
+Out 0%、Doubtful 2%、Questionable 50%、Probable 92% 會上場。Questionable 是真正的未知數；下放 G 聯盟的只有 18%。
 
 ## 勝負預測
 
-加入賽前傷兵報告，預測「顯著進步」。傷兵報告在球隊近況之外，確實帶來了額外資訊。
+加入賽前傷兵報告，準確率 64.9% → 67.1%。傷兵報告在球隊近況之外，確實帶來了額外資訊。
 
 ## 資料品質
 

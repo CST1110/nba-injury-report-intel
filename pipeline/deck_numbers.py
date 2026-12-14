@@ -4,6 +4,7 @@ so each figure on a slide traces back to one file.
 Usage: python pipeline/deck_numbers.py
 """
 import json
+import math
 
 import pandas as pd
 
@@ -42,6 +43,28 @@ def main():
         "models": comp.astype(object).where(comp.notna(), None).to_dict("records"), "coef": coef.to_dict("records"),
         "q_by_category": qcat.to_dict("records"),
     }
+    # pre-game check: how long before tip-off was the chosen report published?
+    lead = (pd.to_datetime(sel.tip_utc) - pd.to_datetime(sel.report_last_modified_utc)).dt.total_seconds() / 60
+    n["lead_minutes"] = {"median": float(lead.median()), "min": float(lead.min()), "p90": float(lead.quantile(0.9)),
+                         "share_le_120": float((lead <= 120).mean())}
+    # parse reconciliation by season (season from the report date: Aug-Dec belongs to the season starting that year)
+    d = pd.to_datetime(rec.report_file.str[14:24])
+    y = d.dt.year.where(d.dt.month >= 8, d.dt.year - 1)
+    rec["season"] = y.astype(str) + "-" + ((y + 1) % 100).astype(str).str.zfill(2)
+    n["recon_by_season"] = (rec.groupby("season").agg(pdfs=("match", "size"), matched=("match", "sum"), rows=("rows", "sum"))
+                            .reset_index().astype({"matched": int, "rows": int}).to_dict("records"))
+    smp = pd.read_csv("data/verification/monthly_sample.csv")
+    n["field_checks"] = {c: {"ok": int(smp[c].sum()), "total": int(len(smp))} for c in ("ok_name", "ok_status", "ok_reason", "ok_matchup")}
+    # B0/M1/M2 on the validation and the test season (same formulas as site/metrics.js)
+    pr = pd.read_csv(f"{P}/predictions.csv")
+    n["scores_by_split"] = []
+    for split in ("valid", "test"):
+        g = pr[pr.split == split]
+        for m in ("B0", "M1", "M2"):
+            p = g[f"p_{m}"].clip(1e-15, 1 - 1e-15)
+            n["scores_by_split"].append({"split": split, "model": m, "acc": float(((p >= 0.5).astype(int) == g.home_win).mean()),
+                                         "ll": float(-(g.home_win * p.map(math.log) + (1 - g.home_win) * (1 - p).map(math.log)).mean()),
+                                         "brier": float(((p - g.home_win) ** 2).mean()), "games": int(len(g))})
     n.update({k: s[k] for k in ("test_games", "train_games", "valid_games", "home_win_rate_test", "ci", "chosen_C",
                                 "conclusions", "play_rates", "questionable_by_season")})
     json.dump(n, open(f"{R}/deck_numbers.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)

@@ -16,7 +16,8 @@ const minutes = (s) => s.replace(/\s/g, "").length / CHARS_PER_MIN;
 const total = T.reduce((a, t) => a + minutes(t.notes), 0);
 
 const body = [
-  new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("傷兵報告的情報價值｜口頭發表講稿")] }),
+  new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(`${T[0].title}｜口頭發表講稿`)] }),
+  new Paragraph({ children: [new TextRun(T[0].people.map((p) => `${p.role}：${p.names}`).join("　　"))] }),
   new Paragraph({ children: [new TextRun({ text: `共 ${T.length} 頁，講稿約 ${Math.round(total)} 分鐘（以每分鐘 ${CHARS_PER_MIN} 字估算）。頁碼與簡報一致；講稿也放在每頁投影片的備忘稿裡。`, color: "555555" })] }),
   new Paragraph({ children: [new TextRun({ text: "資料來源：NBA.com。講稿中的數字全部取自 results/deck_numbers.json。", color: "555555" })] }),
 ];

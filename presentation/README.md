@@ -2,7 +2,7 @@
 
 | 檔案 | 說明 |
 |---|---|
-| `傷兵報告的情報價值.pptx` | 17 頁簡報，可在 PowerPoint 直接修改；每頁的備忘稿就是講稿 |
+| `傷兵報告的情報價值.pptx` | 18 頁簡報，可在 PowerPoint 直接修改；每頁的備忘稿就是講稿 |
 | `口頭發表講稿.docx` | 對應簡報頁碼的口頭講稿 |
 | `content.js` | 每一頁的文字與講稿。所有數字都從 `results/deck_numbers.json` 讀取 |
 | `build_deck.js`、`build_script.js` | 產生上面兩個檔案的程式 |

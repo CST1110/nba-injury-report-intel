@@ -7,171 +7,267 @@
 <style>
   :root {
     color-scheme: light;
-    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
-    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
-    --critical: #dc3c3d; --good-text: #006c10;
+    --page: #f4f6f9; --surface: #ffffff; --surface2: #f7f8fa; --ink: #191919; --ink2: #5f6673;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.08); --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.05);
+    --hero: #14213d; --hero2: #1d2f55; --hero-ink: #ffffff; --hero-ink2: #b9c3d6; --brand: #e8702a;
+    --good: #0aac23; --good-text: #006c10; --good-bg: #e7f6ea; --critical: #dc3c3d; --bad-bg: #fdeceb; --neutral-bg: #eef0f3;
     --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
     --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) {
       color-scheme: dark;
-      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
-      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
-      --critical: #eb6263; --good-text: #53c556;
+      --page: #0b0b0b; --surface: #191919; --surface2: #222222; --ink: #efefef; --ink2: #a3a3a3;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --shadow: none;
+      --hero: #0f1729; --hero2: #1a2540; --hero-ink: #ffffff; --hero-ink2: #9aa6bd; --brand: #f08442;
+      --good: #0aac23; --good-text: #53c556; --good-bg: #13301a; --critical: #eb6263; --bad-bg: #3a1a1a; --neutral-bg: #2a2a2a;
       --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
       --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
-    --critical: #eb6263; --good-text: #53c556;
+    --page: #0b0b0b; --surface: #191919; --surface2: #222222; --ink: #efefef; --ink2: #a3a3a3;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --shadow: none;
+    --hero: #0f1729; --hero2: #1a2540; --hero-ink: #ffffff; --hero-ink2: #9aa6bd; --brand: #f08442;
+    --good: #0aac23; --good-text: #53c556; --good-bg: #13301a; --critical: #eb6263; --bad-bg: #3a1a1a; --neutral-bg: #2a2a2a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
     --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body { margin: 0; background: var(--page); color: var(--ink);
     font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
-  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 18px; margin: 0 0 4px; }
-  .sub { color: var(--ink2); margin: 0 0 16px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  .uploads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-  .uploads label { display: block; font-weight: 600; margin-bottom: 6px; }
-  input[type=file] { max-width: 100%; }
-  .file-status { font-size: 14px; margin-top: 6px; color: var(--ink2); }
-  .file-status.ok { color: var(--good-text); }
-  .file-status.bad { color: var(--critical); }
-  details { margin-top: 12px; color: var(--ink2); font-size: 14px; }
-  details code { color: var(--ink); }
-  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-  .filters label { font-size: 13px; color: var(--ink2); display: grid; gap: 4px; }
-  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--axis);
-    background: var(--surface); color: var(--ink); min-width: 140px; }
-  .concl { margin: 12px 0 16px; padding: 12px 16px 12px 32px; border-left: 3px solid var(--s1); background: var(--page); border-radius: 0 8px 8px 0; }
-  .concl li + li { margin-top: 4px; }
-  .empty { color: var(--ink2); font-style: italic; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+
+  /* hero */
+  .hero { background: linear-gradient(160deg, var(--hero) 0%, var(--hero2) 100%); color: var(--hero-ink); padding: 20px 0 28px; }
+  .brandrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mark { width: 36px; height: 36px; flex: none; }
+  .brandrow strong { font-size: 15px; letter-spacing: .02em; }
+  .hero nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+  .hero nav a { color: var(--hero-ink2); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+  .hero nav a:hover { color: var(--hero-ink); background: rgba(255,255,255,.08); }
+  .hero h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.25; margin: 22px 0 6px; }
+  .hero h1 em { font-style: normal; color: var(--brand); }
+  .hero .lead { color: var(--hero-ink2); margin: 0 0 20px; max-width: 760px; }
+  .drops { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .drop { position: relative; display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 14px;
+    border: 1.5px dashed rgba(255,255,255,.28); background: rgba(255,255,255,.05); cursor: pointer; transition: background .15s, border-color .15s; }
+  .drop:hover, .drop.over { background: rgba(255,255,255,.10); border-color: var(--brand); }
+  .drop.loaded { border-style: solid; border-color: rgba(83,197,86,.7); }
+  .drop.error { border-style: solid; border-color: #eb6263; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .drop:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .drop .ico { width: 40px; height: 40px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(232,112,42,.18); color: var(--brand); }
+  .drop .t { font-weight: 700; }
+  .drop .h { color: var(--hero-ink2); font-size: 13px; }
+  .drop .st { font-size: 13px; margin-top: 2px; color: var(--hero-ink2); }
+  .drop.loaded .st { color: #7fd982; }
+  .drop.error .st { color: #ff9b9b; }
+  .hero details { margin-top: 12px; color: var(--hero-ink2); font-size: 13px; }
+  .hero details summary { cursor: pointer; }
+  .hero details code { color: var(--hero-ink); background: rgba(255,255,255,.08); padding: 0 4px; border-radius: 4px; }
+
+  /* filter bar */
+  .filterbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  .filterbar .wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  .filterbar .lbl { font-size: 13px; color: var(--ink2); font-weight: 600; }
+  .filterbar label { font-size: 13px; color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+  select { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--axis);
+    background: var(--surface); color: var(--ink); min-width: 120px; }
+  .filterbar .note { margin-left: auto; font-size: 12px; color: var(--ink2); }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); min-height: 128px; }
+  .kpi .k { font-size: 13px; color: var(--ink2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .kpi .k i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); display: inline-block; }
+  .kpi .v { font-size: 30px; font-weight: 700; line-height: 1.2; margin: 6px 0 2px; }
+  .kpi .d { font-size: 13px; color: var(--ink2); }
+  .kpi.empty .v { color: var(--axis); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; vertical-align: 4px; margin-left: 6px; }
+  .chip.good { background: var(--good-bg); color: var(--good-text); }
+  .chip.bad { background: var(--bad-bg); color: var(--critical); }
+  .chip.neutral { background: var(--neutral-bg); color: var(--ink2); }
+
+  /* sections */
+  section.block { margin: 28px 0; }
+  .sechead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sechead .tag { font-size: 12px; font-weight: 700; color: var(--brand); letter-spacing: .08em; }
+  .sechead h2 { font-size: 22px; margin: 0; }
+  .sechead p { margin: 0; color: var(--ink2); flex-basis: 100%; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); min-width: 0; }
+  .card + .card, .grid2 + .card, .card + .grid2, .grid2 + .grid2 { margin-top: 16px; }
+  .card h3 { font-size: 16px; margin: 0 0 2px; }
+  .card .sub { color: var(--ink2); margin: 0 0 10px; font-size: 13px; }
+  .callout { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--brand); border-radius: 0 14px 14px 0;
+    padding: 12px 18px 12px 36px; margin: 0 0 16px; box-shadow: var(--shadow); }
+  .callout li + li { margin-top: 4px; }
+  .empty { color: var(--ink2); padding: 28px 12px; text-align: center; border: 1.5px dashed var(--grid); border-radius: 12px; margin: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin: 0 0 6px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  details.tv { margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  details.tv summary { cursor: pointer; }
+
   svg { width: 100%; height: auto; display: block; overflow: visible; }
   svg text { font: 12px system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
   .tick { fill: var(--ink2); font-variant-numeric: tabular-nums; }
-  .val { fill: var(--ink); font-weight: 600; }
+  .lab { fill: var(--ink); }
+  .val { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   .grid { stroke: var(--grid); stroke-width: 1; }
   .axis { stroke: var(--axis); stroke-width: 1; }
   .ref { stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .whisk { stroke: var(--ink2); stroke-width: 1.5; }
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
   .dot { stroke: var(--surface); stroke-width: 2; }
-  .hit { cursor: default; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin: 8px 0; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .hit:hover .bar { filter: brightness(1.08); }
+
   .table-wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 12px; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
-  th { color: var(--ink2); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--ink2); font-weight: 600; font-size: 13px; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+  tr.best td { font-weight: 700; }
+
+  .meter { height: 10px; background: var(--grid); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .meter > span { display: block; height: 100%; background: var(--good); border-radius: 999px; }
+
+  #tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink);
     border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px;
-    box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 280px; }
-  footer { color: var(--ink2); font-size: 13px; }
+    box-shadow: 0 6px 20px rgba(0,0,0,.16); max-width: 300px; }
+  footer { color: var(--ink2); font-size: 13px; padding: 8px 0 40px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>傷兵情報分析台</h1>
-  <p class="sub">上傳傷兵狀態或預測結果的 CSV，網站會自動算出圖表和結論。所有計算都在你的瀏覽器裡完成，資料不會上傳到任何地方。</p>
-
-  <section class="card">
-    <div class="uploads">
-      <div>
-        <label for="file-inj">① 傷兵狀態檔（子問題）</label>
-        <input id="file-inj" type="file" accept=".csv,text/csv">
-        <div id="status-inj" class="file-status">尚未上傳</div>
-      </div>
-      <div>
-        <label for="file-pred">② 預測結果檔（主問題）</label>
-        <input id="file-pred" type="file" accept=".csv,text/csv">
-        <div id="status-pred" class="file-status">尚未上傳</div>
-      </div>
+<header class="hero">
+  <div class="wrap">
+    <div class="brandrow">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#e8702a"/>
+        <path d="M2 18h32M18 2v32M7 7c6 5 6 17 0 22M29 7c-6 5-6 17 0 22" fill="none" stroke="#14213d" stroke-width="2"/></svg>
+      <strong>傷兵情報分析台</strong>
+      <nav aria-label="頁內導覽"><a href="#main-q">主問題</a><a href="#sub-q">子問題</a><a href="#quality">資料品質</a></nav>
+    </div>
+    <h1>NBA 賽前傷兵報告，<em>值多少情報？</em></h1>
+    <p class="lead">上傳傷兵狀態或模型預測的 CSV，自動算出出賽率、模型比較、校準圖與結論。所有計算都在你的瀏覽器裡完成，資料不會傳到任何地方。</p>
+    <div class="drops">
+      <label class="drop" id="drop-inj">
+        <input id="file-inj" type="file" accept=".csv,text/csv" aria-describedby="status-inj">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg></span>
+        <span><span class="t">① 傷兵狀態檔</span> <span class="h">回答子問題，例如 injury_status.csv</span>
+          <span class="st" id="status-inj" role="status">點這裡或把檔案拖進來</span></span>
+      </label>
+      <label class="drop" id="drop-pred">
+        <input id="file-pred" type="file" accept=".csv,text/csv" aria-describedby="status-pred">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
+        <span><span class="t">② 預測結果檔</span> <span class="h">回答主問題，例如 predictions.csv</span>
+          <span class="st" id="status-pred" role="status">點這裡或把檔案拖進來</span></span>
+      </label>
     </div>
     <details>
       <summary>需要哪些欄位？</summary>
-      <p>① 傷兵狀態：<code>season</code>、<code>team</code>、<code>player_name</code>、<code>status</code>、<code>played</code>（1／0）；可選 <code>player_id</code>（空白代表名稱對不上）。</p>
-      <p>② 預測結果：<code>season</code>、<code>home_win</code>（1／0），加上至少一個 <code>p_模型名</code> 欄位（0–1 的主隊勝率，例如 <code>p_M1</code>、<code>p_M2</code>）；可選 <code>split</code>（train／valid／test）。</p>
-      <p>完整規格見專案的 PRD.md 第 4 節。</p>
+      <p>① 傷兵狀態：<code>season</code>、<code>team</code>、<code>player_name</code>、<code>status</code>、<code>played</code>（1／0）；可選 <code>player_id</code>（空白＝名稱對不上）、<code>reason</code>（顯示原因分析）。</p>
+      <p>② 預測結果：<code>season</code>、<code>home_win</code>（1／0），加上至少一個 <code>p_模型名</code>（0–1 的主隊勝率，例如 <code>p_M1</code>、<code>p_M2</code>）；可選 <code>split</code>（train／valid／test）。完整規格見 PRD.md 第 4 節。</p>
     </details>
-  </section>
+  </div>
+</header>
 
-  <section class="card">
-    <div class="filters">
-      <label>賽季<select id="f-season" disabled></select></label>
-      <label>球隊（只影響①）<select id="f-team" disabled></select></label>
-      <label>資料切分（只影響②）<select id="f-split" disabled></select></label>
-    </div>
-  </section>
+<div class="filterbar">
+  <div class="wrap">
+    <span class="lbl">篩選</span>
+    <label>賽季 <select id="f-season" disabled></select></label>
+    <label>球隊 <select id="f-team" disabled></select></label>
+    <label>資料切分 <select id="f-split" disabled></select></label>
+    <span class="note">球隊只影響①；資料切分只影響②，預設為測試季</span>
+  </div>
+</div>
 
-  <section class="card">
-    <h2>子問題：各狀態的實際出賽率</h2>
-    <p class="sub">被列在賽前傷兵報告上的球員，最後真的有上場的比例。</p>
-    <p id="inj-empty" class="empty">上傳①傷兵狀態檔後顯示。</p>
-    <div id="inj-body" hidden>
-      <ul id="inj-concl" class="concl"></ul>
-      <div id="inj-chart"></div>
-      <div class="table-wrap" id="inj-table"></div>
-    </div>
-  </section>
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
 
-  <section class="card">
-    <h2>主問題：加入傷兵資訊，預測有沒有進步？</h2>
-    <p class="sub">比較各模型的準確率、對數損失、Brier 分數（後兩者越低越好），以及預測機率是否可信。</p>
+  <section class="block" id="main-q">
+    <div class="sechead"><span class="tag">主問題</span><h2>加入傷兵資訊，預測有沒有進步？</h2>
+      <p>比較各模型的準確率、對數損失與 Brier 分數（後兩者越低越好），再用 bootstrap 信賴區間判斷差距是不是真的。</p></div>
     <p id="pred-empty" class="empty">上傳②預測結果檔後顯示。</p>
     <div id="pred-body" hidden>
-      <ul id="pred-concl" class="concl"></ul>
-      <div class="table-wrap" id="pred-table"></div>
-      <h3>校準圖</h3>
-      <p class="sub">點越靠近虛線越好：預測 70% 的比賽，主隊應該真的贏 70%。</p>
-      <div id="cal-legend" class="legend"></div>
-      <div id="cal-chart"></div>
-      <details><summary>表格檢視</summary><div class="table-wrap" id="cal-table"></div></details>
+      <ul id="pred-concl" class="callout"></ul>
+      <div class="grid2">
+        <div class="card"><h3>模型比較：對數損失</h3><p class="sub">越短越好。顏色代表模型，表格在下方。</p>
+          <div id="ll-chart"></div><div class="table-wrap" id="pred-table"></div></div>
+        <div class="card"><h3>改善幅度與 95% 信賴區間</h3><p class="sub">對數損失的減少量；整條線在 0 的右邊，才算真的進步。</p>
+          <div id="forest"></div></div>
+      </div>
+      <div class="card"><h3>校準圖</h3><p class="sub">點越靠近虛線越好：模型說 70% 的比賽，主隊應該真的贏七成。只畫至少 20 場的區間；B0 每場都給同一個機率，所以只有一個點。</p>
+        <div id="cal-legend" class="legend"></div><div id="cal-chart"></div>
+        <details class="tv"><summary>表格檢視</summary><div class="table-wrap" id="cal-table"></div></details></div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>資料品質：對不上球員代碼的名單</h2>
-    <div id="quality"><p class="empty">上傳①傷兵狀態檔後顯示。</p></div>
+  <section class="block" id="sub-q">
+    <div class="sechead"><span class="tag">子問題</span><h2>被列為 Questionable 的球員，最後有多少人上場？</h2>
+      <p>上場＝出現在該場的球員逐場紀錄。細線是 95% 信賴區間；名稱對不上的球員不計入。</p></div>
+    <p id="inj-empty" class="empty">上傳①傷兵狀態檔後顯示。</p>
+    <div id="inj-body" hidden>
+      <ul id="inj-concl" class="callout"></ul>
+      <div class="grid2">
+        <div class="card"><h3>各狀態的實際出賽率</h3><p class="sub">官方狀態越樂觀，上場比例應該越高。</p>
+          <div id="inj-chart"></div>
+          <details class="tv"><summary>表格檢視</summary><div class="table-wrap" id="inj-table"></div></details></div>
+        <div class="card"><h3>Questionable 出賽率：逐季變化</h3><p class="sub">淡色帶是 95% 信賴區間，虛線是 50%。</p>
+          <div id="season-chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card" id="reason-card"><h3>Questionable 出賽率：依原因</h3><p class="sub">至少 30 人次的原因類別。</p>
+          <div id="reason-chart"></div></div>
+        <div class="card"><h3>Questionable 出賽率：依球隊</h3><p class="sub">至少 30 人次的球隊，依出賽率排序；只受賽季篩選影響，選中的球隊以深色標出。</p>
+          <div id="team-chart"></div></div>
+      </div>
+    </div>
   </section>
 
-  <footer>資料來源：NBA.com（使用者整理後上傳）。本網站為課堂研究用途。</footer>
+  <section class="block" id="quality">
+    <div class="sechead"><span class="tag">資料品質</span><h2>球員名稱對齊</h2>
+      <p>報告上的名字要對到比賽數據的球員代碼。對不上的照實列出，不硬湊。</p></div>
+    <div class="card" id="quality-body"><p class="empty">上傳①傷兵狀態檔後顯示。</p></div>
+  </section>
+
+  <footer>資料來源：NBA.com（使用者整理後上傳）。本網站為課堂研究用途，計算邏輯見 metrics.js。</footer>
 </main>
 <div id="tip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="metrics.js"></script>
+<script src="metrics.js?v=2"></script>
 <script>
 const M = window.Metrics;
 const S = { inj: null, pred: null };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const color = (i) => (i < 8 ? `var(--s${i + 1})` : "var(--ink2)"); // fixed by column order, never by rank
+const pct = M.pct, pct0 = (x) => Math.round(x * 100) + "%";
+const fmtN = (x) => Number(x).toLocaleString("en-US");
 
+/* ---------- loading ---------- */
 function loadCsv(file, kind) {
-  const el = $(`#status-${kind}`);
-  if (typeof Papa === "undefined") { el.className = "file-status bad"; el.textContent = "⛔ 讀取 CSV 的元件沒有載入，請確認網路連線後重新整理。"; return; }
+  const el = $(`#status-${kind}`), box = $(`#drop-${kind}`);
+  const fail = (msg) => { box.className = "drop error"; el.textContent = "⛔ " + msg; };
+  if (typeof Papa === "undefined") return fail("讀取 CSV 的元件沒有載入，請確認網路連線後重新整理。");
   Papa.parse(file, {
     header: true, skipEmptyLines: true, transformHeader: (h) => h.trim(),
     complete: (res) => {
       const v = (kind === "inj" ? M.validateInjury : M.validatePredictions)(res.data, res.meta.fields || []);
       S[kind] = v.errors.length ? null : v;
-      el.className = "file-status " + (v.errors.length ? "bad" : "ok");
-      el.textContent = v.errors.length
-        ? `⛔ ${file.name}：${v.errors.join("；")}`
-        : `✓ ${file.name}：載入 ${v.rows.length} 列` + (v.dropped ? `，略過 ${v.dropped} 列格式不正確的資料` : "") +
-          (kind === "pred" ? `；模型：${v.models.join("、")}` : "");
+      if (v.errors.length) fail(`${file.name}：${v.errors.join("；")}`);
+      else {
+        box.className = "drop loaded";
+        el.textContent = `✓ ${file.name}：${fmtN(v.rows.length)} 列` + (v.dropped ? `，略過 ${fmtN(v.dropped)} 列格式不正確` : "") +
+          (kind === "pred" ? `｜模型 ${v.models.join("、")}` : "");
+      }
       buildFilters(kind);
       render();
     },
-    error: (err) => { el.className = "file-status bad"; el.textContent = `⛔ ${file.name}：讀取失敗（${err.message}）`; },
+    error: (err) => fail(`${file.name}：讀取失敗（${err.message}）`),
   });
 }
 
@@ -193,88 +289,235 @@ function buildFilters(kind) {
   if (kind === "pred" && splits.includes("test")) $("#f-split").value = "test"; // the honest default
 }
 
+/* ---------- helpers ---------- */
 const list = (sel, items) => { $(sel).innerHTML = items.map((t) => `<li>${esc(t)}</li>`).join(""); };
-const table = (heads, rows, numCols = []) =>
+const table = (heads, rows, numCols = [], rowClass = () => "") =>
   `<table><thead><tr>${heads.map((h, i) => `<th class="${numCols.includes(i) ? "num" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
-  rows.map((r) => `<tr>${r.map((c, i) => `<td class="${numCols.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("") +
+  rows.map((r, j) => `<tr class="${rowClass(j)}">${r.map((c, i) => `<td class="${numCols.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("") +
   `</tbody></table>`;
+const verdict = (ci) => ci.lo > 0 ? { cls: "good", icon: "✓", word: "顯著進步" }
+  : ci.hi < 0 ? { cls: "bad", icon: "✗", word: "顯著變差" } : { cls: "neutral", icon: "≈", word: "差異不明確" };
+const chip = (v) => `<span class="chip ${v.cls}">${v.icon} ${v.word}</span>`;
+const tile = (k, v, d, empty) => `<div class="kpi${empty ? " empty" : ""}"><div class="k"><i></i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
 
-function render() { renderInjury(); renderPredictions(); }
+/* ---------- state per render ---------- */
+function filtered() {
+  const season = $("#f-season").value, team = $("#f-team").value, split = $("#f-split").value;
+  const inj = S.inj ? S.inj.rows.filter((r) => (!season || r.season === season) && (!team || r.team === team)) : null;
+  const injSeason = S.inj ? S.inj.rows.filter((r) => !season || r.season === season) : null;
+  const pred = S.pred ? S.pred.rows.filter((r) => (!season || r.season === season) && (!split || r.split === split)) : null;
+  return { inj, injSeason, pred, team };
+}
 
-function renderInjury() {
+function render() {
+  const F = filtered();
+  const P = F.pred && F.pred.length ? (() => {
+    const y = F.pred.map((r) => r.home_win), scores = M.scoreModels(S.pred.models, F.pred.map((r) => r.p), y);
+    return { y, scores, pairs: scores.length > 1 ? M.comparePairs(scores, y) : [] };
+  })() : null;
+  renderKpis(F, P);
+  renderPredictions(F, P);
+  renderInjury(F);
+}
+
+function renderKpis(F, P) {
+  const t = [];
+  if (P) {
+    const best = [...P.scores].sort((a, b) => a.ll - b.ll)[0], main = P.pairs[0];
+    t.push(tile("比賽場數", fmtN(P.y.length), `主隊實際勝率 ${pct(P.y.reduce((s, v) => s + v, 0) / P.y.length)}`));
+    t.push(tile("最佳模型（對數損失）", esc(best.name), `對數損失 ${best.ll.toFixed(4)}｜準確率 ${pct(best.acc)}`));
+    t.push(main ? tile(`${esc(main.a)} 比 ${esc(main.b)} 改善`, main.est.toFixed(4) + chip(verdict(main)),
+      `95% 信賴區間 [${main.lo.toFixed(4)}, ${main.hi.toFixed(4)}]`) : tile("改善幅度", "—", "需要至少兩個模型", true));
+  } else {
+    t.push(tile("比賽場數", "—", "上傳②後顯示", true), tile("最佳模型", "—", "上傳②後顯示", true), tile("傷兵資訊的改善", "—", "上傳②後顯示", true));
+  }
+  if (F.inj) {
+    const q = M.playRates(F.inj).find((r) => r.status === "Questionable");
+    t.push(q ? tile("Questionable 出賽率", pct(q.rate), `${fmtN(q.n)} 人次｜95% CI ${pct(q.lo)}–${pct(q.hi)}`)
+      : tile("Questionable 出賽率", "—", "篩選範圍內沒有 Questionable", true));
+    if (S.inj.hasPlayerId && F.inj.length) {
+      const ok = F.inj.filter((r) => r.player_id).length;
+      t.push(tile("名稱對齊率", pct(ok / F.inj.length), `${fmtN(F.inj.length - ok)} 列對不上球員代碼`));
+    } else t.push(tile("名稱對齊率", "—", "需要 player_id 欄位", true));
+  } else {
+    t.push(tile("Questionable 出賽率", "—", "上傳①後顯示", true), tile("名稱對齊率", "—", "上傳①後顯示", true));
+  }
+  $("#kpis").innerHTML = t.join("");
+}
+
+function renderPredictions(F, P) {
+  $("#pred-empty").hidden = !!S.pred;
+  $("#pred-body").hidden = !S.pred;
+  if (!S.pred) return;
+  if (!P) {
+    list("#pred-concl", ["篩選後沒有比賽資料。"]);
+    ["#ll-chart", "#pred-table", "#forest", "#cal-chart", "#cal-legend", "#cal-table"].forEach((s) => ($(s).innerHTML = ""));
+    return;
+  }
+  const { y, scores, pairs } = P;
+  list("#pred-concl", [...M.concludeModels(scores, y), ...M.concludeCalibration(scores, y)]);
+  const sw = (i) => `<span class="sw" style="background:${color(i)}"></span>`;
+  const bestI = scores.indexOf([...scores].sort((a, b) => a.ll - b.ll)[0]);
+  $("#ll-chart").innerHTML = hBars(scores.map((s, i) => ({ label: s.name, value: s.ll, color: color(i), text: s.ll.toFixed(4),
+    tip: `${s.name}｜對數損失 ${s.ll.toFixed(4)}｜準確率 ${pct(s.acc)}｜Brier ${s.brier.toFixed(4)}` })),
+    { min: Math.max(0, Math.min(...scores.map((s) => s.ll)) - 0.05), aria: "各模型對數損失長條圖" });
+  $("#pred-table").innerHTML = table(["模型", "準確率", "對數損失", "Brier"],
+    scores.map((s, i) => [sw(i) + esc(s.name), pct(s.acc), s.ll.toFixed(4), s.brier.toFixed(4)]), [1, 2, 3], (j) => (j === bestI ? "best" : ""));
+  $("#forest").innerHTML = pairs.length ? forest(pairs) : `<p class="empty">需要至少兩個模型。</p>`;
+  const shown = scores.slice(0, 8);
+  $("#cal-legend").innerHTML = shown.map((s, i) => `<span>${sw(i)}${esc(s.name)}</span>`).join("") +
+    (scores.length > 8 ? `<span>（只畫前 8 個模型）</span>` : "");
+  $("#cal-chart").innerHTML = calChart(shown, y);
+  $("#cal-table").innerHTML = table(["模型", "平均預測", "實際勝率", "場數"],
+    shown.flatMap((s) => M.calibration(s.p, y).map((b) => [esc(s.name), pct(b.pred), pct(b.obs), fmtN(b.n)])), [1, 2, 3]);
+}
+
+function renderInjury(F) {
   $("#inj-empty").hidden = !!S.inj;
   $("#inj-body").hidden = !S.inj;
-  if (!S.inj) { $("#quality").innerHTML = `<p class="empty">上傳①傷兵狀態檔後顯示。</p>`; return; }
-  const season = $("#f-season").value, team = $("#f-team").value;
-  const rows = S.inj.rows.filter((r) => (!season || r.season === season) && (!team || r.team === team));
-  const rates = M.playRates(rows);
+  if (!S.inj) { $("#quality-body").innerHTML = `<p class="empty">上傳①傷兵狀態檔後顯示。</p>`; return; }
+  const rows = F.inj, rates = M.playRates(rows);
   list("#inj-concl", M.concludePlayRates(rates));
-  $("#inj-chart").innerHTML = rates.length ? barChart(rates) : "";
-  $("#inj-table").innerHTML = rates.length
-    ? table(["狀態", "人次", "實際出賽", "出賽率"], rates.map((r) => [esc(r.status), r.n, r.played, M.pct(r.rate)]), [1, 2, 3]) : "";
+  $("#inj-chart").innerHTML = rates.length ? vBarsCI(rates) : `<p class="empty">篩選後沒有資料。</p>`;
+  $("#inj-table").innerHTML = table(["狀態", "人次", "上場", "出賽率", "95% CI"],
+    rates.map((r) => [esc(r.status), fmtN(r.n), fmtN(r.played), pct(r.rate), `${pct(r.lo)}–${pct(r.hi)}`]), [1, 2, 3, 4]);
 
-  if (!S.inj.hasPlayerId) { $("#quality").innerHTML = `<p class="empty">檔案沒有 player_id 欄位，無法檢查名稱對齊。</p>`; return; }
+  const bySeason = M.rateBy(rows, (r) => r.season).sort((a, b) => a.key.localeCompare(b.key));
+  $("#season-chart").innerHTML = bySeason.length ? lineCI(bySeason) : `<p class="empty">沒有 Questionable 資料。</p>`;
+
+  $("#reason-card").hidden = !S.inj.hasReason;
+  if (S.inj.hasReason) {
+    const byR = M.rateBy(rows, (r) => M.category(r.reason)).filter((r) => r.n >= 30).sort((a, b) => b.n - a.n).slice(0, 8);
+    $("#reason-chart").innerHTML = byR.length ? hBars(byR.map((r) => ({ label: r.key, value: r.rate, lo: r.lo, hi: r.hi, text: pct0(r.rate),
+      tip: `${r.key}｜出賽率 ${pct(r.rate)}（${fmtN(r.played)}／${fmtN(r.n)} 人次）` })), { max: 1, axisPct: true, aria: "依原因的 Questionable 出賽率" })
+      : `<p class="empty">篩選範圍內沒有超過 30 人次的原因類別。</p>`;
+  }
+  const byT = M.rateBy(F.injSeason, (r) => r.team).filter((r) => r.n >= 30).sort((a, b) => b.rate - a.rate);
+  $("#team-chart").innerHTML = byT.length ? hBars(byT.map((r) => ({ label: r.key, value: r.rate, lo: r.lo, hi: r.hi, text: pct0(r.rate),
+    color: !F.team || r.key === F.team ? "var(--s1)" : "color-mix(in srgb, var(--s1) 35%, var(--surface))",
+    tip: `${r.key}｜出賽率 ${pct(r.rate)}（${fmtN(r.played)}／${fmtN(r.n)} 人次）` })), { max: 1, axisPct: true, row: 20, aria: "各隊 Questionable 出賽率" })
+    : `<p class="empty">篩選範圍內沒有超過 30 人次的球隊。</p>`;
+
+  renderQuality(rows);
+}
+
+function renderQuality(rows) {
+  if (!S.inj.hasPlayerId) { $("#quality-body").innerHTML = `<p class="empty">檔案沒有 player_id 欄位，無法檢查名稱對齊。</p>`; return; }
   const miss = new Map();
   rows.filter((r) => !r.player_id).forEach((r) => {
     const k = r.player_name + "\u0000" + r.team;
     miss.set(k, (miss.get(k) || 0) + 1);
   });
-  const top = [...miss].sort((a, b) => b[1] - a[1]);
-  $("#quality").innerHTML = !top.length
-    ? `<p>✓ 篩選範圍內 ${rows.length} 筆資料全部對上球員代碼。</p>`
-    : `<p>⚠️ ${rows.length} 筆資料中有 ${top.reduce((s, x) => s + x[1], 0)} 筆對不上（${top.length} 位球員）。${top.length > 20 ? "以下列出最常出現的 20 位。" : ""}</p>` +
-      `<div class="table-wrap">${table(["球員名稱", "球隊", "出現次數"],
-        top.slice(0, 20).map(([k, n]) => { const [name, t] = k.split("\u0000"); return [esc(name), esc(t), n]; }), [2])}</div>`;
+  const top = [...miss].sort((a, b) => b[1] - a[1]), bad = top.reduce((s, x) => s + x[1], 0);
+  const share = rows.length ? (rows.length - bad) / rows.length : 1;
+  $("#quality-body").innerHTML = `<div class="grid2"><div><h3>${pct(share)} 對上球員代碼</h3>
+      <div class="meter" role="img" aria-label="對齊率 ${pct(share)}"><span style="width:${(share * 100).toFixed(2)}%"></span></div>
+      <p class="sub">${fmtN(rows.length - bad)} ／ ${fmtN(rows.length)} 列。${bad ? `對不上 ${fmtN(bad)} 列、${top.length} 位球員，不計入出賽率。` : "全部對上。"}</p></div>` +
+    (top.length ? `<div><div class="table-wrap">${table(["球員名稱", "球隊", "出現次數"],
+      top.slice(0, 12).map(([k, n]) => { const [name, t] = k.split("\u0000"); return [esc(name), esc(t), fmtN(n)]; }), [2])}</div>` +
+      (top.length > 12 ? `<p class="sub">只列出最常出現的 12 位，共 ${top.length} 位。</p>` : "") + `</div>` : "") + `</div>`;
 }
 
-function renderPredictions() {
-  $("#pred-empty").hidden = !!S.pred;
-  $("#pred-body").hidden = !S.pred;
-  if (!S.pred) return;
-  const season = $("#f-season").value, split = $("#f-split").value;
-  const rows = S.pred.rows.filter((r) => (!season || r.season === season) && (!split || r.split === split));
-  const y = rows.map((r) => r.home_win);
-  if (!rows.length) {
-    list("#pred-concl", ["篩選後沒有比賽資料。"]);
-    ["#pred-table", "#cal-chart", "#cal-legend", "#cal-table"].forEach((s) => ($(s).innerHTML = ""));
-    return;
-  }
-  const scores = M.scoreModels(S.pred.models, rows.map((r) => r.p), y);
-  list("#pred-concl", [...M.concludeModels(scores, y), ...M.concludeCalibration(scores, y)]);
-  const sw = (i) => `<span class="sw" style="background:${color(i)}"></span>`;
-  $("#pred-table").innerHTML = table(["模型", "準確率", "對數損失", "Brier 分數"],
-    scores.map((s, i) => [sw(i) + esc(s.name), M.pct(s.acc), s.ll.toFixed(4), s.brier.toFixed(4)]), [1, 2, 3]);
-  const shown = scores.slice(0, 8);
-  $("#cal-legend").innerHTML = shown.map((s, i) => `<span>${sw(i)}${esc(s.name)}</span>`).join("") +
-    (scores.length > 8 ? `<span>（只畫前 8 個模型，其餘見上表）</span>` : "");
-  $("#cal-chart").innerHTML = calChart(shown, y);
-  $("#cal-table").innerHTML = table(["模型", "平均預測", "實際勝率", "場數"],
-    shown.flatMap((s) => M.calibration(s.p, y).map((b) => [esc(s.name), M.pct(b.pred), M.pct(b.obs), b.n])), [1, 2, 3]);
-}
-
+/* ---------- charts (inline SVG) ---------- */
 const roundTop = (x, y, w, h, r) => { r = Math.min(r, h, w / 2);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+const roundRight = (x, y, w, h, r) => { r = Math.min(r, w, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; };
+const whisker = (x1, x2, y, cap = 4) => `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" class="whisk"/>` +
+  `<line x1="${x1}" x2="${x1}" y1="${y - cap}" y2="${y + cap}" class="whisk"/><line x1="${x2}" x2="${x2}" y1="${y - cap}" y2="${y + cap}" class="whisk"/>`;
 
-function barChart(rates) {
-  const W = 640, H = 260, L = 48, R = 12, T = 24, B = 40, pw = W - L - R, ph = H - T - B;
-  const band = pw / rates.length, bw = Math.min(64, band * 0.6), sy = (v) => T + ph * (1 - v);
+// horizontal bars; items {label, value, lo?, hi?, text, tip, color?}
+function hBars(items, o = {}) {
+  const row = o.row || 30, L = 150, R = 56, T = 4, W = 560, pw = W - L - R, H = T + items.length * row + 22;
+  const min = o.min || 0, max = o.max ?? Math.max(...items.map((d) => d.hi ?? d.value)) * 1.05;
+  const sx = (v) => L + pw * Math.max(0, (v - min) / (max - min));
+  let g = "";
+  const ticks = o.axisPct ? [0, 0.25, 0.5, 0.75, 1] : [min, (min + max) / 2, max];
+  for (const t of ticks)
+    g += `<line x1="${sx(t)}" x2="${sx(t)}" y1="${T}" y2="${H - 20}" class="${t === min ? "axis" : "grid"}"/>` +
+         `<text x="${sx(t)}" y="${H - 4}" class="tick" text-anchor="middle">${o.axisPct ? t * 100 + "%" : t.toFixed(3)}</text>`;
+  items.forEach((d, i) => {
+    const y = T + i * row, bh = Math.min(18, row - 8), by = y + (row - bh) / 2, end = sx(d.value);
+    const textX = Math.max(end, d.hi != null ? sx(d.hi) : end) + 6;
+    g += `<g class="hit" data-tip="${esc(d.tip)}"><rect x="0" y="${y}" width="${W}" height="${row}" fill="transparent"/>` +
+         `<text x="${L - 10}" y="${y + row / 2 + 4}" class="lab" text-anchor="end">${esc(d.label.length > 18 ? d.label.slice(0, 17) + "…" : d.label)}</text>` +
+         (end > L ? `<path class="bar" d="${roundRight(L, by, end - L, bh, 4)}" style="fill:${d.color || "var(--s1)"}"/>` : "") +
+         (d.lo != null ? whisker(sx(d.lo), sx(d.hi), y + row / 2, 3) : "") +
+         `<text x="${textX}" y="${y + row / 2 + 4}" class="val">${esc(d.text)}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || "長條圖")}">${g}</svg>`;
+}
+
+// status play rates: columns with Wilson whiskers
+function vBarsCI(rates) {
+  const W = 560, H = 280, L = 44, R = 8, T = 24, B = 44, pw = W - L - R, ph = H - T - B;
+  const band = pw / rates.length, bw = Math.min(56, band * 0.56), sy = (v) => T + ph * (1 - v);
   let g = "";
   for (const t of [0, 0.25, 0.5, 0.75, 1])
     g += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" class="${t ? "grid" : "axis"}"/>` +
          `<text x="${L - 8}" y="${sy(t) + 4}" class="tick" text-anchor="end">${t * 100}%</text>`;
   rates.forEach((r, i) => {
     const cx = L + band * (i + 0.5), top = sy(r.rate), h = T + ph - top;
-    g += `<g class="hit" data-tip="${esc(`${r.status}：出賽率 ${M.pct(r.rate)}（${r.played}／${r.n} 人次）`)}">` +
+    g += `<g class="hit" data-tip="${esc(`${r.status}：出賽率 ${pct(r.rate)}（${fmtN(r.played)}／${fmtN(r.n)} 人次），95% CI ${pct(r.lo)}–${pct(r.hi)}`)}">` +
          `<rect x="${L + band * i}" y="${T}" width="${band}" height="${ph}" fill="transparent"/>` +
-         (h > 0 ? `<path d="${roundTop(cx - bw / 2, top, bw, h, 4)}" style="fill:var(--s1)"/>` : "") +
-         `<text x="${cx}" y="${top - 6}" class="val" text-anchor="middle">${M.pct(r.rate)}</text>` +
-         `<text x="${cx}" y="${H - B + 18}" class="tick" text-anchor="middle">${esc(r.status)}</text></g>`;
+         (h > 0.5 ? `<path class="bar" d="${roundTop(cx - bw / 2, top, bw, h, 4)}" style="fill:${r.status === "Questionable" ? "var(--s2)" : "var(--s1)"}"/>` : "") +
+         `<line x1="${cx}" x2="${cx}" y1="${sy(r.lo)}" y2="${sy(r.hi)}" class="whisk"/>` +
+         `<text x="${cx}" y="${Math.min(top, sy(r.hi)) - 7}" class="val" text-anchor="middle">${pct(r.rate)}</text>` +
+         `<text x="${cx}" y="${H - B + 18}" class="lab" text-anchor="middle">${esc(r.status)}</text>` +
+         `<text x="${cx}" y="${H - B + 34}" class="tick" text-anchor="middle">n=${fmtN(r.n)}</text></g>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各狀態實際出賽率長條圖">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各狀態實際出賽率長條圖，Questionable 以橘色標出">${g}</svg>`;
+}
+
+// one series over seasons with a CI band; y axis zooms to the data, 50% reference
+function lineCI(pts) {
+  const W = 560, H = 280, L = 44, R = 16, T = 16, B = 36, pw = W - L - R, ph = H - T - B;
+  let lo = Math.min(0.5, ...pts.map((p) => p.lo)), hi = Math.max(0.5, ...pts.map((p) => p.hi));
+  lo = Math.max(0, Math.floor(lo * 10 - 0.5) / 10); hi = Math.min(1, Math.ceil(hi * 10 + 0.5) / 10);
+  const sx = (i) => L + (pts.length === 1 ? pw / 2 : (pw * i) / (pts.length - 1)), sy = (v) => T + ph * (1 - (v - lo) / (hi - lo));
+  let g = "";
+  for (let t = lo; t <= hi + 1e-9; t += 0.1)
+    g += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" class="${Math.abs(t - lo) < 1e-9 ? "axis" : "grid"}"/>` +
+         `<text x="${L - 8}" y="${sy(t) + 4}" class="tick" text-anchor="end">${Math.round(t * 100)}%</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${sy(0.5)}" y2="${sy(0.5)}" class="ref"/>`;
+  g += `<path d="M${pts.map((p, i) => `${sx(i)},${sy(p.hi)}`).join("L")}L${pts.map((p, i) => `${sx(i)},${sy(p.lo)}`).reverse().join("L")}Z" style="fill:var(--s1);opacity:.14"/>`;
+  g += `<polyline points="${pts.map((p, i) => `${sx(i)},${sy(p.rate)}`).join(" ")}" class="line" style="stroke:var(--s1)"/>`;
+  pts.forEach((p, i) => {
+    g += `<g class="hit" data-tip="${esc(`${p.key}：Questionable 出賽率 ${pct(p.rate)}（${fmtN(p.played)}／${fmtN(p.n)} 人次），95% CI ${pct(p.lo)}–${pct(p.hi)}`)}">` +
+         `<rect x="${sx(i) - 24}" y="${T}" width="48" height="${ph}" fill="transparent"/>` +
+         `<circle cx="${sx(i)}" cy="${sy(p.rate)}" r="5" class="dot" style="fill:var(--s1)"/>` +
+         `<text x="${sx(i)}" y="${H - B + 20}" class="tick" text-anchor="middle">${esc(p.key)}</text></g>`;
+  });
+  const last = pts.length - 1;
+  g += `<text x="${sx(last)}" y="${sy(pts[last].rate) - 12}" class="val" text-anchor="${pts.length > 1 ? "end" : "middle"}">${pct(pts[last].rate)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Questionable 出賽率逐季折線圖">${g}</svg>`;
+}
+
+// improvement in log loss with CI; zero line; color + icon carry the verdict
+function forest(pairs) {
+  const row = 46, L = 120, R = 16, T = 8, W = 560, pw = W - L - R, H = T + pairs.length * row + 26;
+  const ext = Math.max(0.01, ...pairs.map((p) => Math.max(Math.abs(p.lo), Math.abs(p.hi)))) * 1.15;
+  const lo = Math.min(0, ...pairs.map((p) => p.lo)) < 0 ? -ext : -ext * 0.15;
+  const sx = (v) => L + (pw * (v - lo)) / (ext - lo);
+  let g = `<line x1="${sx(0)}" x2="${sx(0)}" y1="${T}" y2="${H - 22}" class="axis"/>` +
+          `<text x="${sx(0)}" y="${H - 6}" class="tick" text-anchor="middle">0（沒差別）</text>` +
+          `<text x="${W - R}" y="${H - 6}" class="tick" text-anchor="end">← 變差｜進步 →</text>`;
+  pairs.forEach((p, i) => {
+    const y = T + i * row + row / 2, v = verdict(p);
+    const c = v.cls === "good" ? "var(--good)" : v.cls === "bad" ? "var(--critical)" : "var(--ink2)";
+    g += `<g class="hit" data-tip="${esc(`${p.a} 比 ${p.b}：改善 ${p.est.toFixed(4)}，95% CI [${p.lo.toFixed(4)}, ${p.hi.toFixed(4)}]｜${v.word}`)}">` +
+         `<rect x="0" y="${y - row / 2}" width="${W}" height="${row}" fill="transparent"/>` +
+         `<text x="${L - 12}" y="${y - 2}" class="lab" text-anchor="end">${esc(p.a)} vs ${esc(p.b)}</text>` +
+         `<text x="${L - 12}" y="${y + 13}" class="tick" text-anchor="end">${v.icon} ${v.word}</text>` +
+         `<line x1="${sx(p.lo)}" x2="${sx(p.hi)}" y1="${y}" y2="${y}" style="stroke:${c};stroke-width:3;stroke-linecap:round"/>` +
+         `<circle cx="${sx(p.est)}" cy="${y}" r="6" class="dot" style="fill:${c}"/>` +
+         `<text x="${sx(p.est)}" y="${y - 11}" class="val" text-anchor="middle">${p.est.toFixed(4)}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="模型之間對數損失改善幅度與信賴區間">${g}</svg>`;
 }
 
 function calChart(scores, y) {
-  const W = 640, H = 420, L = 56, R = 100, T = 12, B = 52, pw = W - L - R, ph = H - T - B;
+  const W = 640, H = 420, L = 56, R = 16, T = 12, B = 52, pw = W - L - R, ph = H - T - B;
   const sx = (v) => L + pw * v, sy = (v) => T + ph * (1 - v);
   let g = "";
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
@@ -287,36 +530,36 @@ function calChart(scores, y) {
        `<text transform="translate(14 ${T + ph / 2}) rotate(-90)" class="tick" text-anchor="middle">實際主隊勝率</text>` +
        `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(1)}" class="ref"/>` +
        `<text x="${sx(0.97)}" y="${sy(0.97) + 16}" class="tick" text-anchor="end">完美校準</text>`;
-  const labels = [];
   scores.forEach((s, i) => {
-    const bins = M.calibration(s.p, y);
+    const bins = M.calibration(s.p, y).filter((b) => b.n >= 20); // tiny bins are noise; same rule as the conclusions
     g += `<polyline points="${bins.map((b) => `${sx(b.pred)},${sy(b.obs)}`).join(" ")}" class="line" style="stroke:${color(i)}"/>`;
     for (const b of bins)
-      g += `<g class="hit" data-tip="${esc(`${s.name}｜預測 ${M.pct(b.pred)}，實際 ${M.pct(b.obs)}（${b.n} 場）`)}">` +
-           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="10" fill="transparent"/>` +
-           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="4" class="dot" style="fill:${color(i)}"/></g>`;
-    labels.push({ y: sy(bins[bins.length - 1].obs), name: s.name });
+      g += `<g class="hit" data-tip="${esc(`${s.name}｜預測 ${pct(b.pred)}，實際 ${pct(b.obs)}（${fmtN(b.n)} 場）`)}">` +
+           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="11" fill="transparent"/>` +
+           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="4.5" class="dot" style="fill:${color(i)}"/></g>`;
   });
-  if (scores.length <= 4) { // direct labels at the right edge, nudged apart so they never overlap
-    labels.sort((a, b) => a.y - b.y);
-    labels.forEach((l, i) => { if (i) l.y = Math.max(l.y, labels[i - 1].y + 16); });
-    labels.forEach((l) => (g += `<text x="${sx(1) + 10}" y="${l.y + 4}" class="val">${esc(l.name)}</text>`));
-  }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各模型的校準圖">${g}</svg>`;
 }
 
+/* ---------- events ---------- */
 const tip = $("#tip");
 document.addEventListener("pointermove", (e) => {
   const h = e.target.closest && e.target.closest(".hit");
   if (!h) { tip.hidden = true; return; }
   tip.textContent = h.dataset.tip;
   tip.hidden = false;
-  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
-  tip.style.top = e.clientY + 14 + "px";
+  tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
 });
-$("#file-inj").addEventListener("change", (e) => e.target.files[0] && loadCsv(e.target.files[0], "inj"));
-$("#file-pred").addEventListener("change", (e) => e.target.files[0] && loadCsv(e.target.files[0], "pred"));
+for (const kind of ["inj", "pred"]) {
+  const box = $(`#drop-${kind}`), input = $(`#file-${kind}`);
+  input.addEventListener("change", (e) => e.target.files[0] && loadCsv(e.target.files[0], kind));
+  box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("over"); });
+  box.addEventListener("dragleave", () => box.classList.remove("over"));
+  box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("over"); e.dataTransfer.files[0] && loadCsv(e.dataTransfer.files[0], kind); });
+}
 ["#f-season", "#f-team", "#f-split"].forEach((s) => $(s).addEventListener("change", render));
+render();
 </script>
 </body>
 </html>

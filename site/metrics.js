@@ -42,6 +42,36 @@
     return { est: mean(d), lo: stats[Math.floor(0.025 * iters)], hi: stats[Math.ceil(0.975 * iters) - 1] };
   }
 
+  // Wilson score interval for k successes out of n (stays inside 0-1, works for small n)
+  function wilson(k, n, z = 1.96) {
+    if (!n) return { lo: 0, hi: 0 };
+    const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+    return { lo: (c - m) / d, hi: (c + m) / d };
+  }
+
+  // "Injury/Illness - Left Ankle; Sprain" -> "Injury/Illness"; "Not With Team" stays as is
+  const category = (reason) => String(reason || "").split(" - ")[0].trim() || "（未填）";
+
+  // Play rate of one status grouped by key(row): season, team, reason category...
+  function rateBy(rows, key, status = "Questionable") {
+    const g = new Map();
+    for (const r of rows) {
+      if (r.played === null || r.status !== status) continue;
+      const k = key(r), e = g.get(k) || { key: k, n: 0, played: 0 };
+      e.n++; e.played += r.played;
+      g.set(k, e);
+    }
+    return [...g.values()].map((e) => ({ ...e, rate: e.played / e.n, ...wilson(e.played, e.n) }));
+  }
+
+  // Which model pairs to compare: M2 vs M1 vs B0 when present, else each model against the first column.
+  function comparePairs(scores, y) {
+    const by = Object.fromEntries(scores.map((s) => [s.name, s]));
+    const pairs = by.M1 && by.M2 ? [["M2", "M1"], ...(by.B0 ? [["M1", "B0"], ["M2", "B0"]] : [])]
+      : scores.slice(1).map((s) => [s.name, scores[0].name]);
+    return pairs.map(([a, b]) => ({ a, b, ...bootstrapImprovement(by[a].p, by[b].p, y) }));
+  }
+
   const STATUS_ORDER = ["Out", "Doubtful", "Questionable", "Probable", "Available"];
   function playRates(rows) {
     const g = new Map();
@@ -53,7 +83,7 @@
     }
     const rank = (s) => (STATUS_ORDER.includes(s) ? STATUS_ORDER.indexOf(s) : 99);
     return [...g.values()]
-      .map((e) => ({ ...e, rate: e.played / e.n }))
+      .map((e) => ({ ...e, rate: e.played / e.n, ...wilson(e.played, e.n) }))
       .sort((a, b) => rank(a.status) - rank(b.status) || a.status.localeCompare(b.status));
   }
 
@@ -77,9 +107,9 @@
       const blank = String(d.played ?? "").trim() === "";
       if (!status || (played === null && (player_id || !blank))) continue;
       rows.push({ season: String(d.season).trim(), team: String(d.team).trim(), player_name: String(d.player_name).trim(),
-        player_id, status, played });
+        player_id, status, played, reason: String(d.reason ?? "").trim() });
     }
-    return { errors: [], rows, dropped: data.length - rows.length, hasPlayerId: fields.includes("player_id") };
+    return { errors: [], rows, dropped: data.length - rows.length, hasPlayerId: fields.includes("player_id"), hasReason: fields.includes("reason") };
   }
 
   function validatePredictions(data, fields) {
@@ -153,7 +183,7 @@
     });
   }
 
-  const api = { accuracy, logLoss, brier, calibration, bootstrapImprovement, playRates, parse01,
+  const api = { accuracy, logLoss, brier, calibration, bootstrapImprovement, playRates, parse01, wilson, category, rateBy, comparePairs,
     validateInjury, validatePredictions, concludePlayRates, scoreModels, concludeModels, concludeCalibration, pct };
   root.Metrics = api;
   if (typeof module !== "undefined") module.exports = api;
