@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>傷兵情報分析台</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
+    --critical: #dc3c3d; --good-text: #006c10;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+    --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+      --critical: #eb6263; --good-text: #53c556;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+      --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+    --critical: #eb6263; --good-text: #53c556;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--ink2); margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .uploads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .uploads label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type=file] { max-width: 100%; }
+  .file-status { font-size: 14px; margin-top: 6px; color: var(--ink2); }
+  .file-status.ok { color: var(--good-text); }
+  .file-status.bad { color: var(--critical); }
+  details { margin-top: 12px; color: var(--ink2); font-size: 14px; }
+  details code { color: var(--ink); }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .filters label { font-size: 13px; color: var(--ink2); display: grid; gap: 4px; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--axis);
+    background: var(--surface); color: var(--ink); min-width: 140px; }
+  .concl { margin: 12px 0 16px; padding: 12px 16px 12px 32px; border-left: 3px solid var(--s1); background: var(--page); border-radius: 0 8px 8px 0; }
+  .concl li + li { margin-top: 4px; }
+  .empty { color: var(--ink2); font-style: italic; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font: 12px system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  .tick { fill: var(--ink2); font-variant-numeric: tabular-nums; }
+  .val { fill: var(--ink); font-weight: 600; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .ref { stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .dot { stroke: var(--surface); stroke-width: 2; }
+  .hit { cursor: default; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin: 8px 0; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 12px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--ink2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 280px; }
+  footer { color: var(--ink2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>傷兵情報分析台</h1>
+  <p class="sub">上傳傷兵狀態或預測結果的 CSV，網站會自動算出圖表和結論。所有計算都在你的瀏覽器裡完成，資料不會上傳到任何地方。</p>
+
+  <section class="card">
+    <div class="uploads">
+      <div>
+        <label for="file-inj">① 傷兵狀態檔（子問題）</label>
+        <input id="file-inj" type="file" accept=".csv,text/csv">
+        <div id="status-inj" class="file-status">尚未上傳</div>
+      </div>
+      <div>
+        <label for="file-pred">② 預測結果檔（主問題）</label>
+        <input id="file-pred" type="file" accept=".csv,text/csv">
+        <div id="status-pred" class="file-status">尚未上傳</div>
+      </div>
+    </div>
+    <details>
+      <summary>需要哪些欄位？</summary>
+      <p>① 傷兵狀態：<code>season</code>、<code>team</code>、<code>player_name</code>、<code>status</code>、<code>played</code>（1／0）；可選 <code>player_id</code>（空白代表名稱對不上）。</p>
+      <p>② 預測結果：<code>season</code>、<code>home_win</code>（1／0），加上至少一個 <code>p_模型名</code> 欄位（0–1 的主隊勝率，例如 <code>p_M1</code>、<code>p_M2</code>）；可選 <code>split</code>（train／valid／test）。</p>
+      <p>完整規格見專案的 PRD.md 第 4 節。</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="filters">
+      <label>賽季<select id="f-season" disabled></select></label>
+      <label>球隊（只影響①）<select id="f-team" disabled></select></label>
+      <label>資料切分（只影響②）<select id="f-split" disabled></select></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>子問題：各狀態的實際出賽率</h2>
+    <p class="sub">被列在賽前傷兵報告上的球員，最後真的有上場的比例。</p>
+    <p id="inj-empty" class="empty">上傳①傷兵狀態檔後顯示。</p>
+    <div id="inj-body" hidden>
+      <ul id="inj-concl" class="concl"></ul>
+      <div id="inj-chart"></div>
+      <div class="table-wrap" id="inj-table"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>主問題：加入傷兵資訊，預測有沒有進步？</h2>
+    <p class="sub">比較各模型的準確率、對數損失、Brier 分數（後兩者越低越好），以及預測機率是否可信。</p>
+    <p id="pred-empty" class="empty">上傳②預測結果檔後顯示。</p>
+    <div id="pred-body" hidden>
+      <ul id="pred-concl" class="concl"></ul>
+      <div class="table-wrap" id="pred-table"></div>
+      <h3>校準圖</h3>
+      <p class="sub">點越靠近虛線越好：預測 70% 的比賽，主隊應該真的贏 70%。</p>
+      <div id="cal-legend" class="legend"></div>
+      <div id="cal-chart"></div>
+      <details><summary>表格檢視</summary><div class="table-wrap" id="cal-table"></div></details>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>資料品質：對不上球員代碼的名單</h2>
+    <div id="quality"><p class="empty">上傳①傷兵狀態檔後顯示。</p></div>
+  </section>
+
+  <footer>資料來源：NBA.com（使用者整理後上傳）。本網站為課堂研究用途。</footer>
+</main>
+<div id="tip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="metrics.js"></script>
+<script>
+const M = window.Metrics;
+const S = { inj: null, pred: null };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const color = (i) => (i < 8 ? `var(--s${i + 1})` : "var(--ink2)"); // fixed by column order, never by rank
+
+function loadCsv(file, kind) {
+  const el = $(`#status-${kind}`);
+  if (typeof Papa === "undefined") { el.className = "file-status bad"; el.textContent = "⛔ 讀取 CSV 的元件沒有載入，請確認網路連線後重新整理。"; return; }
+  Papa.parse(file, {
+    header: true, skipEmptyLines: true, transformHeader: (h) => h.trim(),
+    complete: (res) => {
+      const v = (kind === "inj" ? M.validateInjury : M.validatePredictions)(res.data, res.meta.fields || []);
+      S[kind] = v.errors.length ? null : v;
+      el.className = "file-status " + (v.errors.length ? "bad" : "ok");
+      el.textContent = v.errors.length
+        ? `⛔ ${file.name}：${v.errors.join("；")}`
+        : `✓ ${file.name}：載入 ${v.rows.length} 列` + (v.dropped ? `，略過 ${v.dropped} 列格式不正確的資料` : "") +
+          (kind === "pred" ? `；模型：${v.models.join("、")}` : "");
+      buildFilters(kind);
+      render();
+    },
+    error: (err) => { el.className = "file-status bad"; el.textContent = `⛔ ${file.name}：讀取失敗（${err.message}）`; },
+  });
+}
+
+function setOptions(sel, values, allLabel) {
+  const cur = sel.value;
+  sel.innerHTML = "";
+  sel.add(new Option(allLabel, ""));
+  values.forEach((v) => sel.add(new Option(v, v)));
+  sel.value = values.includes(cur) ? cur : "";
+  sel.disabled = !values.length;
+}
+
+function buildFilters(kind) {
+  const uniq = (a) => [...new Set(a)].filter(Boolean).sort();
+  setOptions($("#f-season"), uniq([...(S.inj?.rows || []), ...(S.pred?.rows || [])].map((r) => r.season)), "全部賽季");
+  setOptions($("#f-team"), uniq((S.inj?.rows || []).map((r) => r.team)), "全部球隊");
+  const splits = uniq((S.pred?.rows || []).map((r) => r.split));
+  setOptions($("#f-split"), splits, "全部");
+  if (kind === "pred" && splits.includes("test")) $("#f-split").value = "test"; // the honest default
+}
+
+const list = (sel, items) => { $(sel).innerHTML = items.map((t) => `<li>${esc(t)}</li>`).join(""); };
+const table = (heads, rows, numCols = []) =>
+  `<table><thead><tr>${heads.map((h, i) => `<th class="${numCols.includes(i) ? "num" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+  rows.map((r) => `<tr>${r.map((c, i) => `<td class="${numCols.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("") +
+  `</tbody></table>`;
+
+function render() { renderInjury(); renderPredictions(); }
+
+function renderInjury() {
+  $("#inj-empty").hidden = !!S.inj;
+  $("#inj-body").hidden = !S.inj;
+  if (!S.inj) { $("#quality").innerHTML = `<p class="empty">上傳①傷兵狀態檔後顯示。</p>`; return; }
+  const season = $("#f-season").value, team = $("#f-team").value;
+  const rows = S.inj.rows.filter((r) => (!season || r.season === season) && (!team || r.team === team));
+  const rates = M.playRates(rows);
+  list("#inj-concl", M.concludePlayRates(rates));
+  $("#inj-chart").innerHTML = rates.length ? barChart(rates) : "";
+  $("#inj-table").innerHTML = rates.length
+    ? table(["狀態", "人次", "實際出賽", "出賽率"], rates.map((r) => [esc(r.status), r.n, r.played, M.pct(r.rate)]), [1, 2, 3]) : "";
+
+  if (!S.inj.hasPlayerId) { $("#quality").innerHTML = `<p class="empty">檔案沒有 player_id 欄位，無法檢查名稱對齊。</p>`; return; }
+  const miss = new Map();
+  rows.filter((r) => !r.player_id).forEach((r) => {
+    const k = r.player_name + "\u0000" + r.team;
+    miss.set(k, (miss.get(k) || 0) + 1);
+  });
+  const top = [...miss].sort((a, b) => b[1] - a[1]);
+  $("#quality").innerHTML = !top.length
+    ? `<p>✓ 篩選範圍內 ${rows.length} 筆資料全部對上球員代碼。</p>`
+    : `<p>⚠️ ${rows.length} 筆資料中有 ${top.reduce((s, x) => s + x[1], 0)} 筆對不上（${top.length} 位球員）。${top.length > 20 ? "以下列出最常出現的 20 位。" : ""}</p>` +
+      `<div class="table-wrap">${table(["球員名稱", "球隊", "出現次數"],
+        top.slice(0, 20).map(([k, n]) => { const [name, t] = k.split("\u0000"); return [esc(name), esc(t), n]; }), [2])}</div>`;
+}
+
+function renderPredictions() {
+  $("#pred-empty").hidden = !!S.pred;
+  $("#pred-body").hidden = !S.pred;
+  if (!S.pred) return;
+  const season = $("#f-season").value, split = $("#f-split").value;
+  const rows = S.pred.rows.filter((r) => (!season || r.season === season) && (!split || r.split === split));
+  const y = rows.map((r) => r.home_win);
+  if (!rows.length) {
+    list("#pred-concl", ["篩選後沒有比賽資料。"]);
+    ["#pred-table", "#cal-chart", "#cal-legend", "#cal-table"].forEach((s) => ($(s).innerHTML = ""));
+    return;
+  }
+  const scores = M.scoreModels(S.pred.models, rows.map((r) => r.p), y);
+  list("#pred-concl", [...M.concludeModels(scores, y), ...M.concludeCalibration(scores, y)]);
+  const sw = (i) => `<span class="sw" style="background:${color(i)}"></span>`;
+  $("#pred-table").innerHTML = table(["模型", "準確率", "對數損失", "Brier 分數"],
+    scores.map((s, i) => [sw(i) + esc(s.name), M.pct(s.acc), s.ll.toFixed(4), s.brier.toFixed(4)]), [1, 2, 3]);
+  const shown = scores.slice(0, 8);
+  $("#cal-legend").innerHTML = shown.map((s, i) => `<span>${sw(i)}${esc(s.name)}</span>`).join("") +
+    (scores.length > 8 ? `<span>（只畫前 8 個模型，其餘見上表）</span>` : "");
+  $("#cal-chart").innerHTML = calChart(shown, y);
+  $("#cal-table").innerHTML = table(["模型", "平均預測", "實際勝率", "場數"],
+    shown.flatMap((s) => M.calibration(s.p, y).map((b) => [esc(s.name), M.pct(b.pred), M.pct(b.obs), b.n])), [1, 2, 3]);
+}
+
+const roundTop = (x, y, w, h, r) => { r = Math.min(r, h, w / 2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+
+function barChart(rates) {
+  const W = 640, H = 260, L = 48, R = 12, T = 24, B = 40, pw = W - L - R, ph = H - T - B;
+  const band = pw / rates.length, bw = Math.min(64, band * 0.6), sy = (v) => T + ph * (1 - v);
+  let g = "";
+  for (const t of [0, 0.25, 0.5, 0.75, 1])
+    g += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" class="${t ? "grid" : "axis"}"/>` +
+         `<text x="${L - 8}" y="${sy(t) + 4}" class="tick" text-anchor="end">${t * 100}%</text>`;
+  rates.forEach((r, i) => {
+    const cx = L + band * (i + 0.5), top = sy(r.rate), h = T + ph - top;
+    g += `<g class="hit" data-tip="${esc(`${r.status}：出賽率 ${M.pct(r.rate)}（${r.played}／${r.n} 人次）`)}">` +
+         `<rect x="${L + band * i}" y="${T}" width="${band}" height="${ph}" fill="transparent"/>` +
+         (h > 0 ? `<path d="${roundTop(cx - bw / 2, top, bw, h, 4)}" style="fill:var(--s1)"/>` : "") +
+         `<text x="${cx}" y="${top - 6}" class="val" text-anchor="middle">${M.pct(r.rate)}</text>` +
+         `<text x="${cx}" y="${H - B + 18}" class="tick" text-anchor="middle">${esc(r.status)}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各狀態實際出賽率長條圖">${g}</svg>`;
+}
+
+function calChart(scores, y) {
+  const W = 640, H = 420, L = 56, R = 100, T = 12, B = 52, pw = W - L - R, ph = H - T - B;
+  const sx = (v) => L + pw * v, sy = (v) => T + ph * (1 - v);
+  let g = "";
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    g += `<line x1="${L}" x2="${sx(1)}" y1="${sy(t)}" y2="${sy(t)}" class="${t ? "grid" : "axis"}"/>` +
+         `<line x1="${sx(t)}" x2="${sx(t)}" y1="${T}" y2="${sy(0)}" class="${t ? "grid" : "axis"}"/>` +
+         `<text x="${L - 8}" y="${sy(t) + 4}" class="tick" text-anchor="end">${t * 100}%</text>` +
+         `<text x="${sx(t)}" y="${sy(0) + 18}" class="tick" text-anchor="middle">${t * 100}%</text>`;
+  }
+  g += `<text x="${L + pw / 2}" y="${H - 6}" class="tick" text-anchor="middle">模型預測的主隊勝率</text>` +
+       `<text transform="translate(14 ${T + ph / 2}) rotate(-90)" class="tick" text-anchor="middle">實際主隊勝率</text>` +
+       `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(1)}" class="ref"/>` +
+       `<text x="${sx(0.97)}" y="${sy(0.97) + 16}" class="tick" text-anchor="end">完美校準</text>`;
+  const labels = [];
+  scores.forEach((s, i) => {
+    const bins = M.calibration(s.p, y);
+    g += `<polyline points="${bins.map((b) => `${sx(b.pred)},${sy(b.obs)}`).join(" ")}" class="line" style="stroke:${color(i)}"/>`;
+    for (const b of bins)
+      g += `<g class="hit" data-tip="${esc(`${s.name}｜預測 ${M.pct(b.pred)}，實際 ${M.pct(b.obs)}（${b.n} 場）`)}">` +
+           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="10" fill="transparent"/>` +
+           `<circle cx="${sx(b.pred)}" cy="${sy(b.obs)}" r="4" class="dot" style="fill:${color(i)}"/></g>`;
+    labels.push({ y: sy(bins[bins.length - 1].obs), name: s.name });
+  });
+  if (scores.length <= 4) { // direct labels at the right edge, nudged apart so they never overlap
+    labels.sort((a, b) => a.y - b.y);
+    labels.forEach((l, i) => { if (i) l.y = Math.max(l.y, labels[i - 1].y + 16); });
+    labels.forEach((l) => (g += `<text x="${sx(1) + 10}" y="${l.y + 4}" class="val">${esc(l.name)}</text>`));
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各模型的校準圖">${g}</svg>`;
+}
+
+const tip = $("#tip");
+document.addEventListener("pointermove", (e) => {
+  const h = e.target.closest && e.target.closest(".hit");
+  if (!h) { tip.hidden = true; return; }
+  tip.textContent = h.dataset.tip;
+  tip.hidden = false;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = e.clientY + 14 + "px";
+});
+$("#file-inj").addEventListener("change", (e) => e.target.files[0] && loadCsv(e.target.files[0], "inj"));
+$("#file-pred").addEventListener("change", (e) => e.target.files[0] && loadCsv(e.target.files[0], "pred"));
+["#f-season", "#f-team", "#f-split"].forEach((s) => $(s).addEventListener("change", render));
+</script>
+</body>
+</html>

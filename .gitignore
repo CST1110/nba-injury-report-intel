@@ -1,0 +1,10 @@
+# NBA data: shared privately with graders, never published (NBA.com terms §1, §9)
+data/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+# personal drafts, not part of the public repo
+提案草稿.md
+資料來源查證紀錄.md
+.claude/launch.json

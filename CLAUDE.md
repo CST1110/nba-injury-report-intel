@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+這個專案研究「NBA 賽前傷兵報告能讓勝負預測進步多少」，以及「Questionable 球員實際出賽的比例」。這是課堂個人專題，三條紀律是**查證、可重現、誠實**。
+
+## 目錄
+
+| 路徑 | 內容 |
+|---|---|
+| `PRD.md` | 分析網站的需求與 CSV 資料格式（第 4 節） |
+| `site/` | 分析網站：`index.html`、計算與結論邏輯 `metrics.js`、測試 `metrics.test.js` |
+| `.claude/skills/parse-injury-report/` | 解析官方傷兵報告 PDF 的 Skill |
+| `tests/fixtures/` | **假資料**，只用來測試網站 |
+| `data/` | 原始與處理後的資料。**不進版本控制**（見 `.gitignore`） |
+
+## 指令
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+.venv/Scripts/python -m pytest .claude/skills/parse-injury-report
+node --test site/
+python tests/make_fake_data.py
+```
+
+網站不需要伺服器，直接用瀏覽器打開 `site/index.html`，再上傳 CSV 即可。
+
+## 鐵律
+
+1. **只用賽前資訊**
+   - 每場只用開賽 1 小時前最後發布的傷兵報告。
+   - 球員重要性、球隊實力都只算到前一場為止。
+   - 開賽時間用 ScheduleLeagueV2 的 `gameDateTimeUTC`。`gameDateTimeEst` 雖然結尾是 `Z`，其實是美東時間。
+   - 報告檔名上的時間是美東時間。
+2. **測試季只評估一次**：2025-26 季是測試季。調整模型只能用 2024-25 驗證季。
+3. **每個數字都要有出處**：報告裡的數字必須能從 `data/` 加程式重新算出來。不可以編造，也不可以從記憶填數字。
+4. **原始資料第一次抓下來就存檔**，同時記下 SHA-256 檢查碼。存檔不推到公開的 GitHub，改為私下提供給老師與助教（NBA.com 條款第 1、9 節）。
+5. **標註出處**：報告和網站都要寫「資料來源：NBA.com」。
+6. **金鑰放 `.env`**，絕對不可以 commit。目前只有備用來源 balldontlie 需要金鑰。
+7. **限制要寫出來**：結果沒有進步、樣本太少、有球員名稱對不上，都要照實寫。
+
+## 已知的坑
+
+- **SSLError**：Avast 等防毒軟體會攔截 nba.com 的 HTTPS。在程式開頭加上 `import truststore; truststore.inject_into_ssl()`，不要關掉 SSL 驗證。
+- **PlayerGameLogs 不收沒上場的球員**：沒出現在紀錄裡就是沒出賽。沒上場的原因要看 box score 的 `comment` 欄位。
+- **傷兵報告 PDF 的檔名格式中途改過**：舊格式是 `_05PM`，新格式是 `_05_00PM`。兩種都要試。
+- **stats.nba.com 有請求頻率限制**：連續請求之間要間隔 1.5 秒以上。
+
+## 查證
+
+- 每月隨機抽 10 筆解析結果，與 PDF 原檔逐欄核對，結果記在 `data/verification/`。
+- 名稱對不上的球員，全部列在處理後資料裡（`player_id` 空白），網站的「資料品質」區塊會顯示。
