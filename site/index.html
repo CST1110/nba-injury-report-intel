@@ -214,7 +214,7 @@
     <ol class="steps">
       <li><span class="n">1</span><b>上傳①傷兵狀態檔</b>回答子問題：各狀態的實際出賽率，依賽季、原因、球隊拆開看。</li>
       <li><span class="n">2</span><b>上傳②預測結果檔</b>回答主問題：各模型的準確率、對數損失、Brier、校準圖與信賴區間。</li>
-      <li><span class="n">3</span><b>用上方篩選</b>切換賽季、球隊與資料切分，所有圖表和結論同步更新。</li>
+      <li><span class="n">3</span><b>用篩選列</b>載入資料後，上方會出現賽季、球隊與資料切分的下拉選單，所有圖表和結論同步更新。</li>
     </ol>
     <ul class="gets">
       <li>自動寫出的文字結論（樣本少於 30 會加警語）</li>
@@ -327,10 +327,10 @@ function loadDemo() {
   go();
 }
 
-function setOptions(sel, values, allLabel) {
+function setOptions(sel, values, allLabel, needLabel) {
   const cur = sel.value;
   sel.innerHTML = "";
-  sel.add(new Option(allLabel, ""));
+  sel.add(new Option(values.length ? allLabel : needLabel, "")); // a disabled filter says which file it needs
   values.forEach((v) => sel.add(new Option(v, v)));
   sel.value = values.includes(cur) ? cur : "";
   sel.disabled = !values.length;
@@ -338,10 +338,10 @@ function setOptions(sel, values, allLabel) {
 
 function buildFilters(kind) {
   const uniq = (a) => [...new Set(a)].filter(Boolean).sort();
-  setOptions($("#f-season"), uniq([...(S.inj?.rows || []), ...(S.pred?.rows || [])].map((r) => r.season)), "全部賽季");
-  setOptions($("#f-team"), uniq((S.inj?.rows || []).map((r) => r.team)), "全部球隊");
+  setOptions($("#f-season"), uniq([...(S.inj?.rows || []), ...(S.pred?.rows || [])].map((r) => r.season)), "全部賽季", "上傳檔案後可選");
+  setOptions($("#f-team"), uniq((S.inj?.rows || []).map((r) => r.team)), "全部球隊", "上傳①後可選");
   const splits = uniq((S.pred?.rows || []).map((r) => r.split));
-  setOptions($("#f-split"), splits, "全部");
+  setOptions($("#f-split"), splits, "全部", S.pred ? "此檔沒有 split 欄" : "上傳②後可選");
   if (kind === "pred" && splits.includes("test")) $("#f-split").value = "test"; // the honest default
 }
 
@@ -374,7 +374,7 @@ function render() {
   const any = !!(S.inj || S.pred);
   $("#welcome").hidden = any;
   $("#demo-banner").hidden = !S.demo;
-  ["#kpis", "#main-q", "#sub-q", "#quality"].forEach((s) => ($(s).hidden = !any));
+  ["#kpis", "#main-q", "#sub-q", "#quality", ".filterbar"].forEach((s) => ($(s).hidden = !any));
   renderKpis(F, P);
   renderPredictions(F, P);
   renderInjury(F);
@@ -620,7 +620,13 @@ for (const kind of ["inj", "pred"]) {
   box.addEventListener("dragleave", () => box.classList.remove("over"));
   box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("over"); e.dataTransfer.files[0] && loadCsv(e.dataTransfer.files[0], kind); });
 }
-["#f-season", "#f-team", "#f-split"].forEach((s) => $(s).addEventListener("change", render));
+// season and split can contradict (test = 2025-26 only): when they share no game, release the other one
+const fitFilters = (changed) => {
+  const se = $("#f-season"), sp = $("#f-split");
+  if (!S.pred || !se.value || !sp.value) return;
+  if (!S.pred.rows.some((r) => r.season === se.value && r.split === sp.value)) (changed === "#f-season" ? sp : se).value = "";
+};
+["#f-season", "#f-team", "#f-split"].forEach((s) => $(s).addEventListener("change", () => { fitFilters(s); render(); }));
 ["#demo-btn", "#demo-btn2"].forEach((s) => $(s).addEventListener("click", loadDemo));
 buildFilters();
 render();
