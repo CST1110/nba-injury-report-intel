@@ -35,6 +35,7 @@
     --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body { margin: 0; background: var(--page); color: var(--ink);
     font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
@@ -138,6 +139,25 @@
   #tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink);
     border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px;
     box-shadow: 0 6px 20px rgba(0,0,0,.16); max-width: 300px; }
+  .demo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; color: var(--hero-ink2); font-size: 13px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--brand); background: transparent; color: var(--hero-ink); }
+  .btn:hover { background: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .welcome .btn { color: var(--ink); }
+  .welcome .btn:hover { color: #fff; }
+  .demo-banner { margin: 16px 0 0; padding: 10px 16px; border-radius: 12px; background: #fff4e0; color: #7a4a00;
+    border: 1px solid #f2c27a; font-size: 14px; }
+  :root[data-theme="dark"] .demo-banner { background: #3a2a10; color: #f6c983; border-color: #6b4c1c; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .demo-banner { background: #3a2a10; color: #f6c983; border-color: #6b4c1c; } }
+  .welcome { margin: 24px 0; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .steps li { background: var(--surface2); border-radius: 12px; padding: 14px 16px; }
+  .steps b { display: block; margin-bottom: 2px; }
+  .steps .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand);
+    color: #fff; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .gets { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; margin: 14px 0 0; padding-left: 20px; color: var(--ink2); }
+  .model-guide { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); margin: 0 0 12px; }
   footer { color: var(--ink2); font-size: 13px; padding: 8px 0 40px; }
 </style>
 </head>
@@ -166,6 +186,8 @@
           <span class="st" id="status-pred" role="status">點這裡或把檔案拖進來</span></span>
       </label>
     </div>
+    <div class="demo-row"><button class="btn" id="demo-btn" type="button">看示範（假資料）</button>
+      <span>還沒有資料？先用假資料看看網站會畫出什麼。上傳自己的檔案就會取代它。</span></div>
     <details>
       <summary>需要哪些欄位？</summary>
       <p>① 傷兵狀態：<code>season</code>、<code>team</code>、<code>player_name</code>、<code>status</code>、<code>played</code>（1／0）；可選 <code>player_id</code>（空白＝名稱對不上）、<code>reason</code>（顯示原因分析）。</p>
@@ -185,6 +207,23 @@
 </div>
 
 <main class="wrap">
+  <p id="demo-banner" class="demo-banner" role="status" hidden>⚠️ 目前顯示的是<b>假資料示範</b>，只用來展示網站功能，不是研究結果。上傳自己的 CSV 會取代它。</p>
+  <section id="welcome" class="welcome card">
+    <h2 style="margin:0 0 4px;font-size:20px">開始使用</h2>
+    <p class="sub" style="margin:0">兩個檔案都可以只上傳其中一個；網站會自動計算，不需要安裝任何東西。</p>
+    <ol class="steps">
+      <li><span class="n">1</span><b>上傳①傷兵狀態檔</b>回答子問題：各狀態的實際出賽率，依賽季、原因、球隊拆開看。</li>
+      <li><span class="n">2</span><b>上傳②預測結果檔</b>回答主問題：各模型的準確率、對數損失、Brier、校準圖與信賴區間。</li>
+      <li><span class="n">3</span><b>用上方篩選</b>切換賽季、球隊與資料切分，所有圖表和結論同步更新。</li>
+    </ol>
+    <ul class="gets">
+      <li>自動寫出的文字結論（樣本少於 30 會加警語）</li>
+      <li>每張圖都有滑鼠提示與表格檢視</li>
+      <li>名稱對不上的球員名單</li>
+      <li>手機與深色模式都能看</li>
+    </ul>
+    <p style="margin:16px 0 0"><button class="btn" id="demo-btn2" type="button">看示範（假資料）</button></p>
+  </section>
   <div class="kpis" id="kpis"></div>
 
   <section class="block" id="main-q">
@@ -192,6 +231,7 @@
       <p>比較各模型的準確率、對數損失與 Brier 分數（後兩者越低越好），再用 bootstrap 信賴區間判斷差距是不是真的。</p></div>
     <p id="pred-empty" class="empty">上傳②預測結果檔後顯示。</p>
     <div id="pred-body" hidden>
+      <p id="model-guide" class="model-guide"></p>
       <ul id="pred-concl" class="callout"></ul>
       <div class="grid2">
         <div class="card"><h3>模型比較：對數損失</h3><p class="sub">越短越好。顏色代表模型，表格在下方。</p>
@@ -238,7 +278,8 @@
 <div id="tip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="metrics.js?v=2"></script>
+<script src="metrics.js?v=3"></script>
+<script src="demo_data.js"></script><!-- 假資料, only for the demo button -->
 <script>
 const M = window.Metrics;
 const S = { inj: null, pred: null };
@@ -249,7 +290,12 @@ const pct = M.pct, pct0 = (x) => Math.round(x * 100) + "%";
 const fmtN = (x) => Number(x).toLocaleString("en-US");
 
 /* ---------- loading ---------- */
-function loadCsv(file, kind) {
+function loadCsv(file, kind, demo = false) {
+  if (!demo && S.demo) { // a real file replaces the whole fake demo, never mixes with it
+    S.inj = S.pred = null; S.demo = false;
+    for (const k of ["inj", "pred"]) { $(`#drop-${k}`).className = "drop"; $(`#status-${k}`).textContent = "點這裡或把檔案拖進來"; }
+  }
+  if (demo) S.demo = true;
   const el = $(`#status-${kind}`), box = $(`#drop-${kind}`);
   const fail = (msg) => { box.className = "drop error"; el.textContent = "⛔ " + msg; };
   if (typeof Papa === "undefined") return fail("讀取 CSV 的元件沒有載入，請確認網路連線後重新整理。");
@@ -269,6 +315,16 @@ function loadCsv(file, kind) {
     },
     error: (err) => fail(`${file.name}：讀取失敗（${err.message}）`),
   });
+}
+
+function loadDemo() {
+  const go = () => {
+    const D = window.DEMO_DATA;
+    loadCsv(new File([D.injury_status], "假資料_injury_status.csv", { type: "text/csv" }), "inj", true);
+    loadCsv(new File([D.predictions], "假資料_predictions.csv", { type: "text/csv" }), "pred", true);
+  };
+  if (!window.DEMO_DATA) return alert("找不到 demo_data.js（假資料示範檔），請先執行 python tests/make_fake_data.py。");
+  go();
 }
 
 function setOptions(sel, values, allLabel) {
@@ -315,6 +371,10 @@ function render() {
     const y = F.pred.map((r) => r.home_win), scores = M.scoreModels(S.pred.models, F.pred.map((r) => r.p), y);
     return { y, scores, pairs: scores.length > 1 ? M.comparePairs(scores, y) : [] };
   })() : null;
+  const any = !!(S.inj || S.pred);
+  $("#welcome").hidden = any;
+  $("#demo-banner").hidden = !S.demo;
+  ["#kpis", "#main-q", "#sub-q", "#quality"].forEach((s) => ($(s).hidden = !any));
   renderKpis(F, P);
   renderPredictions(F, P);
   renderInjury(F);
@@ -355,6 +415,8 @@ function renderPredictions(F, P) {
     return;
   }
   const { y, scores, pairs } = P;
+  const KNOWN = { B0: "一律押主隊（基準）", M1: "不含傷兵資訊", M2: "含傷兵資訊" };
+  $("#model-guide").innerHTML = scores.map((s, i) => `<span><span class="sw" style="background:${color(i)}"></span><b>${esc(s.name)}</b>${KNOWN[s.name] ? "：" + KNOWN[s.name] : ""}</span>`).join("");
   list("#pred-concl", [...M.concludeModels(scores, y), ...M.concludeCalibration(scores, y)]);
   const sw = (i) => `<span class="sw" style="background:${color(i)}"></span>`;
   const bestI = scores.indexOf([...scores].sort((a, b) => a.ll - b.ll)[0]);
@@ -559,6 +621,8 @@ for (const kind of ["inj", "pred"]) {
   box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("over"); e.dataTransfer.files[0] && loadCsv(e.dataTransfer.files[0], kind); });
 }
 ["#f-season", "#f-team", "#f-split"].forEach((s) => $(s).addEventListener("change", render));
+["#demo-btn", "#demo-btn2"].forEach((s) => $(s).addEventListener("click", loadDemo));
+buildFilters();
 render();
 </script>
 </body>
