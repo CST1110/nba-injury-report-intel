@@ -1,5 +1,8 @@
 """Parse NBA official injury report PDFs into one CSV row per listed player.
 
+Columns are located from the header words on each page (the old 9-column and the new
+7-column layouts differ), rows from the horizontal rules, so multi-line cells stay whole.
+
 Usage: python parse_injury_report.py <pdf>... --out rows.csv [--debug]
 """
 import argparse
@@ -8,12 +11,28 @@ import re
 import sys
 from pathlib import Path
 
-COLS = ["game_date", "game_time", "matchup", "team", "player_name_raw", "status", "reason"]
+# header label (spaces removed, lowercase) -> our column name
+HEADER_MAP = {"gamedate": "game_date", "gametime": "game_time", "matchup": "matchup", "team": "team",
+              "playername": "player_name_raw", "category": "category", "reason": "reason",
+              "currentstatus": "status", "previousstatus": "previous_status"}
+STARTERS = ("Game", "Matchup", "Team", "Player", "Category", "Reason", "Current", "Previous")
 FILL_DOWN = ["game_date", "game_time", "matchup", "team"]  # printed only on a group's first row
-OUT_COLS = ["report_file", "report_time_et", "game_date", "game_time", "matchup", "team",
+OUT_COLS = ["report_file", "report_time_et", "file_time_et", "game_date", "game_time", "matchup", "team",
             "player_name", "player_name_raw", "status", "reason"]
 
 FNAME = re.compile(r"Injury-Report_(\d{4}-\d{2}-\d{2})_(\d{2})(?:_(\d{2}))?(AM|PM)\.pdf$")
+TITLE = re.compile(r"Injury Report:\s*(\d{2})/(\d{2})/(\d{2})\s+(\d{2}):(\d{2})\s*(AM|PM)")
+
+
+def title_time_et(text):
+    """'Injury Report: 10/22/19 05:30 PM' -> '2019-10-22 17:30'. The file name can say 05PM for this
+    report, so the title (matching the server's Last-Modified) is the real publish time."""
+    m = TITLE.search(text or "")
+    if not m:
+        return None
+    mo, d, y, hh, mm, ampm = m.groups()
+    h = int(hh) % 12 + (12 if ampm == "PM" else 0)
+    return f"20{y}-{mo}-{d} {h:02d}:{mm}"
 
 
 def report_time_et(filename):
@@ -35,19 +54,34 @@ def normalize_name(raw):
     return f"{first} {last}"
 
 
-def clean_rows(table_rows):
-    """Raw table rows (lists of cells) -> dicts, with headers dropped, group cells filled down
-    and wrapped reason lines joined to the row above."""
+def header_columns(words):
+    """Words on the header line -> [(column name, left x)]. 'Game'+'Date' and 'GameDate' both -> game_date."""
+    cols = []
+    for w in sorted(words, key=lambda w: w["x0"]):
+        if w["text"].startswith(STARTERS) or not cols:
+            cols.append([w["text"], w["x0"]])
+        else:
+            cols[-1][0] += w["text"]
+    return [(HEADER_MAP.get(n.lower().replace(" ", ""), n.lower()), x) for n, x in cols]
+
+
+def join_reason(category, reason):
+    """Old layout splits 'Injury/Illness' | 'Right Knee'; join it like the new layout. '-' means empty."""
+    return " - ".join(p for p in (category, reason) if p and p != "-")
+
+
+def clean_rows(rows):
+    """Row dicts -> cleaned dicts: noise dropped, group cells filled down, split reasons joined."""
     out = []
-    for cells in table_rows:
-        cells = [" ".join((c or "").split()) for c in cells] + [""] * len(COLS)
-        row = dict(zip(COLS, cells[: len(COLS)]))
-        if row["game_date"] == "Game Date":  # header repeated on every page
+    for raw in rows:
+        row = {k: " ".join((raw.get(k) or "").split()) for k in
+               ["game_date", "game_time", "matchup", "team", "player_name_raw", "status", "category", "reason"]}
+        row["reason"] = join_reason(row.pop("category"), row["reason"])
+        text = " ".join(row.values())
+        if not text.strip() or text.startswith("Injury Report:") or re.fullmatch(r"Page \d+ of \d+", text.strip()):
             continue
-        if not any(row.values()):
-            continue
-        only_reason = row["reason"] and not any(row[c] for c in COLS if c != "reason")
-        if only_reason and out:  # wrapped continuation of the previous reason
+        only_reason = row["reason"] and not any(v for k, v in row.items() if k != "reason")
+        if only_reason and out:  # a cell that spilled over a page break
             out[-1]["reason"] = f"{out[-1]['reason']} {row['reason']}".strip()
             continue
         if out:
@@ -63,18 +97,34 @@ def clean_rows(table_rows):
 def parse_pdf(path, debug=False):
     import pdfplumber  # imported here so the pure functions above test without it
 
-    raw = []
+    raw, cols = [], None
     with pdfplumber.open(path) as pdf:
+        title_t = title_time_et(pdf.pages[0].extract_text(x_tolerance=1)) if pdf.pages else None
         for page in pdf.pages:
-            for table in page.extract_tables():
-                if debug:
-                    for r in table[:8]:
-                        print(f"[debug] {Path(path).name} p{page.page_number}: {r}", file=sys.stderr)
-                raw.extend(table)
-    t = report_time_et(Path(path).name)
+            words = page.extract_words(x_tolerance=1)
+            hdr = next((w for w in words if w["text"].startswith("Matchup")), None)
+            title = next((w for w in words if w["text"] == "Report:"), None)
+            top = title["bottom"] + 1 if title else 0  # continuation pages: start below the page title
+            if hdr:
+                line = [w for w in words if abs(w["top"] - hdr["top"]) < 3]
+                cols = header_columns(line)
+                top = max(w["bottom"] for w in line) + 1
+            if not cols:  # no header seen yet: nothing we can place
+                continue
+            # new layout draws rules per column and they stop short of the page edge
+            h = [l["x1"] for l in page.lines if abs(l["top"] - l["bottom"]) < 1]
+            right = max(h) if h and max(h) > cols[-1][1] else page.width
+            settings = {"vertical_strategy": "explicit", "horizontal_strategy": "lines", "text_x_tolerance": 1,
+                        "explicit_vertical_lines": [x - 2 for _, x in cols] + [right]}
+            for table in page.crop((0, top, page.width, page.height)).extract_tables(settings):
+                for cells in table:
+                    if debug:
+                        print(f"[debug] {Path(path).name} p{page.page_number}: {cells}", file=sys.stderr)
+                    raw.append(dict(zip([c for c, _ in cols], cells)))
+    file_t = report_time_et(Path(path).name)
     rows = clean_rows(raw)
     for r in rows:
-        r.update(report_file=Path(path).name, report_time_et=t,
+        r.update(report_file=Path(path).name, report_time_et=title_t or file_t, file_time_et=file_t,
                  player_name=normalize_name(r["player_name_raw"]))
     return rows
 

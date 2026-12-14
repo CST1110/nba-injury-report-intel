@@ -42,6 +42,8 @@ python tests/make_fake_data.py
 - **SSLError**：Avast 等防毒軟體會攔截 nba.com 的 HTTPS。在程式開頭加上 `import truststore; truststore.inject_into_ssl()`，不要關掉 SSL 驗證。
 - **PlayerGameLogs 不收沒上場的球員**：沒出現在紀錄裡就是沒出賽。沒上場的原因要看 box score 的 `comment` 欄位。
 - **傷兵報告 PDF 的檔名格式中途改過**：舊格式是 `_05PM`，新格式是 `_05_00PM`。兩種都要試。
+- **檔名時間不是發布時間**：`Injury-Report_2019-10-22_05PM.pdf` 的標題和伺服器時間都是 17:30。判斷「開賽前」一律用解析結果的 `report_time_et`（從標題讀出），不要用檔名。
+- **PDF 有兩種版面**（9 欄和 7 欄）：解析程式依表頭位置找欄位，細節見 `parse-injury-report` Skill。
 - **stats.nba.com 有請求頻率限制**：連續請求之間要間隔 1.5 秒以上。
 
 ## 查證
